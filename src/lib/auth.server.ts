@@ -64,10 +64,13 @@ export async function getSessionOperator(token: string | undefined) {
     .select({
       id: schema.operators.id,
       callsign: schema.operators.callsign,
+      fullName: schema.operators.fullName,
+      organization: schema.operators.organization,
       email: schema.operators.email,
       badgeId: schema.operators.badgeId,
       clearance: schema.operators.clearance,
       role: schema.operators.role,
+      operatorTrack: schema.operators.operatorTrack,
       preferencesJson: schema.operators.preferencesJson,
       createdAt: schema.operators.createdAt,
     })

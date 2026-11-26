@@ -46,12 +46,17 @@ if (!globalThis.__twinsec_db_initialized) {
   CREATE TABLE IF NOT EXISTS operators (
     id TEXT PRIMARY KEY,
     callsign TEXT NOT NULL UNIQUE,
+    full_name TEXT,
+    organization TEXT,
     email TEXT UNIQUE,
     badge_id TEXT UNIQUE,
     clearance TEXT DEFAULT 'TS/SCI · RED LEVEL',
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'operator',
+    operator_track TEXT NOT NULL DEFAULT 'blue-team',
     email_confirmed INTEGER NOT NULL DEFAULT 1,
+    accepted_terms_at TEXT,
+    preferences_json TEXT,
     created_at TEXT NOT NULL
   );
 
@@ -243,7 +248,7 @@ if (!globalThis.__twinsec_db_initialized) {
   ]);
   const IDENTIFIER_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
   // Strict DDL column type whitelist to prevent SQL injection in ALTER TABLE
-  const DDL_TYPE_REGEX = /^[A-Z0-9_\s'(),]+$/i;
+  const DDL_TYPE_REGEX = /^[A-Z0-9_\s'(),-]+$/i;
 
   const autoMigrateTable = (tableName: string, columns: { name: string; type: string }[]) => {
     try {
@@ -268,9 +273,13 @@ if (!globalThis.__twinsec_db_initialized) {
   };
 
   autoMigrateTable("operators", [
+    { name: "full_name", type: "TEXT" },
+    { name: "organization", type: "TEXT" },
     { name: "email", type: "TEXT" },
     { name: "role", type: "TEXT NOT NULL DEFAULT 'operator'" },
+    { name: "operator_track", type: "TEXT NOT NULL DEFAULT 'blue-team'" },
     { name: "email_confirmed", type: "INTEGER NOT NULL DEFAULT 1" },
+    { name: "accepted_terms_at", type: "TEXT" },
     { name: "preferences_json", type: "TEXT" },
   ]);
 

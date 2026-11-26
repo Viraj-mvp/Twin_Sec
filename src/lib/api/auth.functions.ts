@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { db } from "../db/db";
@@ -20,14 +21,117 @@ import { checkRateLimit, LIMITS, getClientIp } from "../rate-limit.server";
 export interface OperatorSession {
   id?: string;
   callsign: string;
+  fullName?: string | null;
+  organization?: string | null;
   badgeId: string;
   clearance: string;
   role: string;
+  operatorTrack?: string;
   loggedIn: boolean;
   preferences?: Record<string, unknown>;
   sessionExpired?: boolean;
   reason?: string;
 }
+
+const CALLSIGN_PREFIXES = [
+  "APEX",
+  "ATLAS",
+  "CIPHER",
+  "COBALT",
+  "CYBER",
+  "DELTA",
+  "ECHO",
+  "FALCON",
+  "GHOST",
+  "GRID",
+  "HELIX",
+  "IRON",
+  "KINETIC",
+  "NEXUS",
+  "NOVA",
+  "ONYX",
+  "ORION",
+  "PHANTOM",
+  "PULSE",
+  "SCADA",
+  "SHADOW",
+  "SPECTER",
+  "VECTOR",
+  "VORTEX",
+] as const;
+
+const CALLSIGN_ROOTS = [
+  "ARC",
+  "BLADE",
+  "CORE",
+  "DRIFT",
+  "EDGE",
+  "FLUX",
+  "FORGE",
+  "GATE",
+  "GUARD",
+  "LINK",
+  "NODE",
+  "PRIME",
+  "RELAY",
+  "SENTRY",
+  "SHIELD",
+  "SIGNAL",
+  "SPARK",
+  "SURGE",
+  "VALVE",
+  "VIPER",
+] as const;
+
+function buildHighEntropyCallsign(): string {
+  const prefix = CALLSIGN_PREFIXES[crypto.randomInt(CALLSIGN_PREFIXES.length)];
+  const root = CALLSIGN_ROOTS[crypto.randomInt(CALLSIGN_ROOTS.length)];
+  const suffix = crypto.randomBytes(3).toString("hex").slice(0, 4).toUpperCase();
+  // Ensure total length <= 20 chars to satisfy RegisterInput max(20)
+  const base = `${prefix}_${root}`;
+  const trimmedBase = base.length > 15 ? base.slice(0, 15).replace(/_$/, "") : base;
+  return `${trimmedBase}_${suffix}`;
+}
+
+export const generateUniqueCallsign = createServerFn({ method: "POST" })
+  .validator(
+    z
+      .object({
+        exclude: z.array(z.string()).max(100).optional(),
+      })
+      .optional(),
+  )
+  .handler(async ({ data }) => {
+    const excluded = new Set((data?.exclude ?? []).map((c) => c.trim().toUpperCase()));
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const candidate = buildHighEntropyCallsign();
+      if (excluded.has(candidate)) continue;
+
+      const existing = await db.query.operators.findFirst({
+        where: eq(operators.callsign, candidate),
+        columns: { id: true },
+      });
+      if (!existing) {
+        return { callsign: candidate };
+      }
+    }
+
+    // Guaranteed collision-resistant fallback (2^48 space)
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const fallback = `OP_${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+      if (excluded.has(fallback)) continue;
+      const existing = await db.query.operators.findFirst({
+        where: eq(operators.callsign, fallback),
+        columns: { id: true },
+      });
+      if (!existing) {
+        return { callsign: fallback };
+      }
+    }
+
+    return { callsign: `OP_${Date.now().toString(36).toUpperCase()}` };
+  });
 
 const RegisterInput = z.object({
   callsign: z
@@ -38,6 +142,20 @@ const RegisterInput = z.object({
       /^[a-zA-Z0-9_-]+$/,
       "Callsign can only contain letters, numbers, dashes, and underscores",
     ),
+  fullName: z
+    .string()
+    .trim()
+    .max(80, "Operator full name must be at most 80 characters")
+    .optional()
+    .default(""),
+  organization: z
+    .string()
+    .trim()
+    .max(100, "Organization must be at most 100 characters")
+    .optional()
+    .default(""),
+  operatorTrack: z.enum(["blue-team", "red-team", "ot-researcher"]).optional().default("blue-team"),
+  acceptedTerms: z.boolean().optional().default(true),
   email: z.string().email("Invalid email format"),
   badgeId: z.string().optional(),
   clearance: z.string().optional(),
@@ -78,26 +196,52 @@ export const registerOperator = createServerFn({ method: "POST" })
       );
     }
 
-    const badgeId = data.badgeId
+    let badgeId = data.badgeId
       ? data.badgeId.toUpperCase()
-      : `OP-${Math.floor(1000 + Math.random() * 9000)}`;
+      : `OP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+
+    // Ensure badgeId uniqueness even on random collision
+    for (let i = 0; i < 5; i++) {
+      const existingBadge = await db.query.operators.findFirst({
+        where: eq(operators.badgeId, badgeId),
+        columns: { id: true },
+      });
+      if (!existingBadge) break;
+      badgeId = `OP-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    }
+
     // Server-authoritative clearance assignment: prevent client-side privilege escalation
     // All new registrants start at standard operator tier: "RESTRICTED · OPERATOR LEVEL"
     const clearance = "RESTRICTED · OPERATOR LEVEL";
     const passwordHash = await hashPassword(data.password);
     const newId = crypto.randomUUID();
+    const nowIso = new Date().toISOString();
 
-    await db.insert(operators).values({
-      id: newId,
-      callsign: uppercaseCallsign,
-      email: normalizedEmail,
-      badgeId,
-      clearance,
-      passwordHash,
-      role: "operator",
-      emailConfirmed: true,
-      createdAt: new Date().toISOString(),
-    });
+    try {
+      await db.insert(operators).values({
+        id: newId,
+        callsign: uppercaseCallsign,
+        fullName: data.fullName,
+        organization: data.organization || null,
+        email: normalizedEmail,
+        badgeId,
+        clearance,
+        passwordHash,
+        role: "operator",
+        operatorTrack: data.operatorTrack,
+        emailConfirmed: true,
+        acceptedTermsAt: nowIso,
+        createdAt: nowIso,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("UNIQUE") || msg.includes("SQLITE_CONSTRAINT")) {
+        throw new Error(
+          "An operator with this callsign or email already exists. Generate a new callsign or sign in.",
+        );
+      }
+      throw err;
+    }
 
     // Create session and set cookie automatically for auto-login
     const token = await createSession(newId);
@@ -109,16 +253,17 @@ export const registerOperator = createServerFn({ method: "POST" })
         id: crypto.randomUUID(),
         trainingRunId: null,
         operatorId: newId,
-        timestamp: new Date().toISOString(),
+        timestamp: nowIso,
         eventType: "register",
         severity: "info",
         details: JSON.stringify({
           callsign: uppercaseCallsign,
           email: normalizedEmail,
+          operatorTrack: data.operatorTrack,
           role: "operator",
         }),
       });
-    } catch (err) {
+    } catch {
       // Audit log error non-fatal
     }
 
@@ -127,10 +272,13 @@ export const registerOperator = createServerFn({ method: "POST" })
       operator: {
         id: newId,
         callsign: uppercaseCallsign,
+        fullName: data.fullName,
+        organization: data.organization || null,
         email: normalizedEmail,
         badgeId,
         clearance,
         role: "operator",
+        operatorTrack: data.operatorTrack,
         loggedIn: true,
       },
     };
@@ -272,9 +420,12 @@ export const getOperatorSession = createServerFn({ method: "GET" }).handler(asyn
   return {
     id: operator.id,
     callsign: operator.callsign,
+    fullName: operator.fullName,
+    organization: operator.organization,
     badgeId: operator.badgeId || "OP-0000",
     clearance: operator.clearance || "TS/SCI · RED LEVEL",
     role: operator.role,
+    operatorTrack: operator.operatorTrack || "blue-team",
     loggedIn: true,
     preferences: operator.preferencesJson ? JSON.parse(operator.preferencesJson) : undefined,
     sessionExpired: false,

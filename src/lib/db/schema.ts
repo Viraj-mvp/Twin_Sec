@@ -6,12 +6,16 @@ export const operators = sqliteTable("operators", {
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   callsign: text("callsign").notNull().unique(),
+  fullName: text("full_name"),
+  organization: text("organization"),
   email: text("email").unique(),
   badgeId: text("badge_id").unique(),
   clearance: text("clearance").default("TS/SCI · RED LEVEL"),
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("operator"), // 'operator' | 'instructor' | 'admin'
+  operatorTrack: text("operator_track").notNull().default("blue-team"), // 'blue-team' | 'red-team' | 'ot-researcher'
   emailConfirmed: integer("email_confirmed", { mode: "boolean" }).notNull().default(true),
+  acceptedTermsAt: text("accepted_terms_at"),
   preferencesJson: text("preferences_json"),
   createdAt: text("created_at")
     .notNull()
