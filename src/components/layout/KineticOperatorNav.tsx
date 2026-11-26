@@ -373,7 +373,7 @@ export function KineticOperatorNav() {
           aria-modal="true"
           aria-label="Tactical Console HUD"
           aria-hidden={!isMenuOpen}
-          inert={!isMenuOpen ? ("" as unknown as boolean) : undefined}
+          inert={!isMenuOpen}
           className="nav-overlay-wrapper fixed inset-0 z-[80] hidden select-none"
         >
           {/* Backdrop Blur */}

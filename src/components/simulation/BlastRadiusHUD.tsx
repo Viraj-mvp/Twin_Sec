@@ -1,29 +1,91 @@
 import React from "react";
 import type { BlastRadiusResult } from "@/lib/simulation/blast-radius";
 import type { Node } from "@/data/scenarios";
-import { ShieldAlert, ShieldCheck, AlertTriangle, X, Zap } from "lucide-react";
+import { ShieldAlert, ShieldCheck, AlertTriangle, X, Zap, ChevronUp, Minus } from "lucide-react";
 
 interface BlastRadiusHUDProps {
   result: BlastRadiusResult | null;
   nodes: readonly Node[] | Node[];
   onConfirmAirGap: (nodeId: string) => void;
   onDismiss: () => void;
+  isMinimized?: boolean;
+  onToggleMinimize?: () => void;
 }
 
 export const BlastRadiusHUD: React.FC<BlastRadiusHUDProps> = React.memo(
-  ({ result, nodes, onConfirmAirGap, onDismiss }) => {
+  ({ result, nodes, onConfirmAirGap, onDismiss, isMinimized = false, onToggleMinimize }) => {
     if (!result) return null;
 
     const byId = (id: string) => nodes.find((n) => n.id === id);
-
     const { targetNodeId, targetNodeLabel, blindedNodeIds, protectedNodeIds, metrics } = result;
 
     const blindedLabels = blindedNodeIds.map((id) => byId(id)?.label || id.toUpperCase());
     const protectedLabels = protectedNodeIds.map((id) => byId(id)?.label || id.toUpperCase());
 
+    // MINIMIZED DOCK BAR: Non-blocking, leaves the entire canvas & blast radius hull 100% visible
+    if (isMinimized) {
+      return (
+        <div
+          className="w-full border-2 border-rule bg-[#0d0e14]/95 backdrop-blur-sm px-4 py-2.5 shadow-comic flex flex-wrap items-center justify-between gap-3 font-mono text-xs animate-in fade-in slide-in-from-bottom-2 duration-150"
+          role="region"
+          aria-label={`Minimized blast radius preview for ${targetNodeLabel}`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="relative flex size-2.5 items-center justify-center shrink-0">
+              <span className="absolute inline-flex size-full animate-ping bg-warn opacity-75" />
+              <span className="relative inline-flex size-1.5 bg-warn" />
+            </span>
+            <span className="font-bold text-warn uppercase tracking-wider shrink-0">
+              [BLAST RADIUS ACTIVE: {targetNodeLabel}]
+            </span>
+            <span className="text-muted-foreground hidden sm:inline truncate">
+              {metrics.blindedCount}/{metrics.totalAssets} Blinded ({metrics.blindnessPercentage}%)
+            </span>
+            <span className="text-accent font-bold hidden md:inline">
+              +{metrics.containmentScoreDelta}% Containment Delta
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {onToggleMinimize && (
+              <button
+                type="button"
+                onClick={onToggleMinimize}
+                className="flex items-center gap-1.5 border border-rule hover:border-accent bg-background/80 hover:bg-card text-accent font-bold px-3 py-1 text-[11px] uppercase transition-colors cursor-pointer"
+                title="Expand detailed metrics card"
+              >
+                <ChevronUp className="size-3.5" />
+                <span>EXPAND DETAILS ▴</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onConfirmAirGap(targetNodeId)}
+              className="flex items-center gap-1.5 border-2 border-black bg-accent hover:bg-white text-black font-black px-3.5 py-1 text-[11px] uppercase tracking-wider transition-all cursor-pointer shadow-[2px_2px_0px_#000000] active:translate-x-0.5 active:translate-y-0.5"
+            >
+              <Zap className="size-3.5" />
+              <span>ISOLATE {targetNodeLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onDismiss}
+              className="flex items-center gap-1 border border-rule hover:border-danger hover:text-danger bg-background/80 text-muted-foreground font-bold px-2.5 py-1 text-[11px] uppercase transition-colors cursor-pointer"
+              title="Clear blast radius preview from canvas"
+            >
+              <X className="size-3.5" />
+              <span className="hidden sm:inline">CLEAR</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // EXPANDED METRICS CARD (Docked at the bottom to never occlude top switches/gateways)
     return (
       <div
-        className="w-full border-2 border-rule bg-card p-4 shadow-comic space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-150"
+        className="w-full border-2 border-rule bg-[#0d0e14]/98 p-4 shadow-comic space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-150"
         role="region"
         aria-label={`Air-gap blast radius evaluation for ${targetNodeLabel}`}
       >
@@ -45,15 +107,29 @@ export const BlastRadiusHUD: React.FC<BlastRadiusHUDProps> = React.memo(
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="flex items-center gap-1 border-2 border-rule bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground font-mono text-xs uppercase px-2.5 py-1 min-h-[32px] transition-colors"
-            title="Dismiss preview"
-          >
-            <X className="size-3.5" />
-            <span>ESC / CANCEL</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {onToggleMinimize && (
+              <button
+                type="button"
+                onClick={onToggleMinimize}
+                className="flex items-center gap-1 border-2 border-rule hover:border-accent bg-muted/40 hover:bg-muted text-foreground font-mono text-xs uppercase px-2.5 py-1 min-h-[32px] transition-colors cursor-pointer"
+                title="Minimize HUD to keep entire canvas visible"
+              >
+                <Minus className="size-3.5 text-accent" />
+                <span>MINIMIZE HUD [–]</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onDismiss}
+              className="flex items-center gap-1 border-2 border-rule bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground font-mono text-xs uppercase px-2.5 py-1 min-h-[32px] transition-colors cursor-pointer"
+              title="Clear blast radius preview"
+            >
+              <X className="size-3.5" />
+              <span>✕ CLEAR PREVIEW</span>
+            </button>
+          </div>
         </div>
 
         {/* METRICS SPLIT BAR */}
@@ -169,7 +245,7 @@ export const BlastRadiusHUD: React.FC<BlastRadiusHUDProps> = React.memo(
           <button
             type="button"
             onClick={() => onConfirmAirGap(targetNodeId)}
-            className="flex items-center gap-2 border-2 border-black bg-accent hover:bg-accent/90 text-black font-mono font-black text-xs uppercase tracking-wider px-4 py-2.5 shadow-comic min-h-[44px] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="flex items-center gap-2 border-2 border-black bg-accent hover:bg-white text-black font-mono font-black text-xs uppercase tracking-wider px-5 py-2.5 shadow-comic min-h-[44px] transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
           >
             <Zap className="size-4" />
             <span>EXECUTE AIR-GAP: isolate {targetNodeLabel}</span>

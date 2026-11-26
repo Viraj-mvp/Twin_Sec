@@ -7,11 +7,9 @@ describe("pdf-debrief-generator", () => {
       code: "INC-P01",
       title: "Industroyer Kyiv Blackout Replay",
       site: "Pivnichna 330kV Transmission Substation",
+      byline: "CRASHOVERRIDE Transmission Telecontrol Blackout",
       adversary: "Sandworm (Russian GRU Unit 74455)",
-      initialNode: "nocgw",
-      targetNode: "rly-33b",
-      mitreIds: ["T0855", "T0836"],
-      attackFlow: "Infiltration -> Lateral Movement -> Breaker Manipulation",
+      protocols: "IEC 60870-5-104 / IEC 61850",
     },
     outcome: {
       branch: "CONTAINED",
@@ -35,10 +33,54 @@ describe("pdf-debrief-generator", () => {
       loggedIn: true,
     },
     nodes: [
-      { id: "nocgw", label: "NOC GATEWAY", kind: "gw", x: 10, y: 15, ring: 4, vendor: "Cisco", firmware: "15.4", exposure: "L4", affects: [] },
-      { id: "scada", label: "SCADA MASTER", kind: "scada", x: 40, y: 35, ring: 3, vendor: "ABB", firmware: "800xA", exposure: "L3", affects: [] },
-      { id: "rtu-01", label: "SUBSTATION RTU", kind: "rtu", x: 65, y: 60, ring: 2, vendor: "SEL", firmware: "3530", exposure: "L2", affects: [] },
-      { id: "rly-33b", label: "BREAKER RELAY", kind: "ied", x: 85, y: 85, ring: 1, vendor: "GE", firmware: "UR-F60", exposure: "L1", affects: [] },
+      {
+        id: "nocgw",
+        label: "NOC GATEWAY",
+        kind: "gw",
+        x: 10,
+        y: 15,
+        ring: 4,
+        vendor: "Cisco",
+        firmware: "15.4",
+        exposure: "L4",
+        affects: [],
+      },
+      {
+        id: "scada",
+        label: "SCADA MASTER",
+        kind: "scada",
+        x: 40,
+        y: 35,
+        ring: 3,
+        vendor: "ABB",
+        firmware: "800xA",
+        exposure: "L3",
+        affects: [],
+      },
+      {
+        id: "rtu-01",
+        label: "SUBSTATION RTU",
+        kind: "rtu",
+        x: 65,
+        y: 60,
+        ring: 2,
+        vendor: "SEL",
+        firmware: "3530",
+        exposure: "L2",
+        affects: [],
+      },
+      {
+        id: "rly-33b",
+        label: "BREAKER RELAY",
+        kind: "ied",
+        x: 85,
+        y: 85,
+        ring: 1,
+        vendor: "GE",
+        firmware: "UR-F60",
+        exposure: "L1",
+        affects: [],
+      },
     ],
     edges: [
       { from: "nocgw", to: "scada" },
@@ -58,7 +100,11 @@ describe("pdf-debrief-generator", () => {
         question: "Unscheduled trip command detected on Bus 33B. Sever connection?",
         context: "IEC-104 APDU payload mismatch.",
         options: [
-          { id: "ACT", label: "ISOLATE NOC GATEWAY", consequence: "Perimeter air-gapped; 0MW dropped." },
+          {
+            id: "ACT",
+            label: "ISOLATE NOC GATEWAY",
+            consequence: "Perimeter air-gapped; 0MW dropped.",
+          },
           { id: "DEFER", label: "MONITOR", consequence: "Cascade allowed to spread." },
           { id: "MISS", label: "TIMEOUT", consequence: "Breakers tripped." },
         ],
@@ -123,14 +169,19 @@ describe("pdf-debrief-generator", () => {
         { category: "Protective Relay", model: "SIPROTEC 4", role: "Transmission Line Protection" },
       ],
       mitreTtpList: [
-        { id: "T0855", name: "Unauthorized Command Message", desc: "IEC-104 direct command execution." },
+        {
+          id: "T0855",
+          name: "Unauthorized Command Message",
+          desc: "IEC-104 direct command execution.",
+        },
       ],
       physicsImpact: {
         metric: "Grid Frequency & Feeder Active Power",
         baseline: "50.00 Hz nominal, 200MW active power flow",
         consequence: "Simultaneous trip of all 330kV feeders, causing total blackout.",
       },
-      summary: "First malware designed specifically to disrupt electric power grids via direct ICS protocol commands.",
+      summary:
+        "First malware designed specifically to disrupt electric power grids via direct ICS protocol commands.",
       tacticalObjectives: ["Isolate telecontrol gateway", "Block IEC-104 APDU commands"],
       terminalCommands: [{ cmd: "isolate nocgw", desc: "Sever gateway" }],
       events: [],
@@ -138,11 +189,11 @@ describe("pdf-debrief-generator", () => {
     },
   };
 
-  it("should generate a 5-page forensic dossier PDF", async () => {
+  it("should generate a 4-page forensic dossier PDF matching the classic template", async () => {
     const pdf = await generateForensicDossierPDF(mockPayload);
     expect(pdf).toBeDefined();
-    // 5 pages generated
-    expect(pdf.getNumberOfPages()).toBe(5);
+    // 4 pages matching classic template (Cover, Topology & Workflow, Incident Log, Decisions & Outcome)
+    expect(pdf.getNumberOfPages()).toBe(4);
   });
 
   it("should produce a lightweight PDF under 300 KB (98%+ reduction from 19 MB)", async () => {
@@ -169,6 +220,6 @@ describe("pdf-debrief-generator", () => {
       },
     };
     const pdf = await generateForensicDossierPDF(waterPayload);
-    expect(pdf.getNumberOfPages()).toBe(5);
+    expect(pdf.getNumberOfPages()).toBe(4);
   });
 });

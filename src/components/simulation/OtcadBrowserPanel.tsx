@@ -1,18 +1,161 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { searchOtcadIncidentsFn, getOtcadSummaryFn } from "@/lib/api/otcad.functions";
 import type { OtcadAttackRecord, OtcadSummary } from "@/lib/data/otcad/types";
-import { Database, Search, Shield, ExternalLink, Filter } from "lucide-react";
+import {
+  Database,
+  Search,
+  Shield,
+  ExternalLink,
+  Filter,
+  ChevronRight,
+  AlertTriangle,
+  CheckCircle2,
+  History,
+} from "lucide-react";
 
 interface OtcadBrowserPanelProps {
   onClose?: () => void;
   onSelectIncident?: (incident: OtcadAttackRecord) => void;
   initialIndustry?: string;
+  sector?: string;
+  exercise?: any;
+  t?: number;
+  activeIdx?: number;
+  isolatedNodes?: Set<string>;
 }
+
+interface ScenarioHistoricalAnalog {
+  sector: string;
+  incidentName: string;
+  year: number;
+  industry: string;
+  incidentCode: string;
+  actor: string;
+  attackVector: string;
+  targetComponent: string;
+  realWorldImpact: string;
+  drillComparison: string;
+  realWorldResolution: string;
+  searchFilterTerm: string;
+}
+
+const HISTORICAL_BENCHMARKS: Record<string, ScenarioHistoricalAnalog> = {
+  water: {
+    sector: "water",
+    incidentName: "Oldsmar Water Treatment Facility Cyberattack",
+    year: 2021,
+    industry: "Water/Waste Water",
+    incidentCode: "OTCAD-CASE-084 / OLDSMAR-2021",
+    actor: "Unknown Remote Adversary",
+    attackVector: "Stale TeamViewer / Remote Access VPN credential reuse",
+    targetComponent: "Allen-Bradley CompactLogix PLC & Sodium Hydroxide (Lye) Dosing Loop",
+    realWorldImpact:
+      "Adversary remotely opened SCADA HMI and modified sodium hydroxide setpoint from 100 ppm to 11,100 ppm (111× increase).",
+    realWorldResolution:
+      "An attentive plant operator physically observed the mouse cursor moving across the screen and immediately restored the setpoint to 100 ppm. Zero caustic water reached municipal distribution mains.",
+    drillComparison:
+      "Your active drill models Basin-3 chlorine/lye feed control loops. Air-gap isolation of PLC-DOSE stops the automated feed manipulation before public mains contamination.",
+    searchFilterTerm: "Water",
+  },
+  power: {
+    sector: "power",
+    incidentName: "Industroyer / CRASHOVERRIDE Ukraine Power Grid Cyberattack",
+    year: 2016,
+    industry: "Power and Utilities",
+    incidentCode: "OTCAD-CASE-042 / INDUSTROYER-2016",
+    actor: "Sandworm (Russian GRU Unit 74455)",
+    attackVector:
+      "Spearphishing, credential theft, and native industrial protocols (IEC 60870-5-104 & IEC 61850)",
+    targetComponent: "High-Voltage Substation Transmission Breakers & RTU Telecontrol Loops",
+    realWorldImpact:
+      "First malware specifically engineered to manipulate electric substation switchgear via native protocols. Forced open transmission breakers across northern Kyiv.",
+    realWorldResolution:
+      "Blacked out 200 MW of power for ~1 hour. Utility engineers were forced to disconnect WAN links and switch substations into manual mechanical control.",
+    drillComparison:
+      "Your active drill simulates automated breaker trip cascades. Isolating communication switches severs adversary IEC-104 command packets and contains the grid blackout.",
+    searchFilterTerm: "Industroyer",
+  },
+  "oil-gas": {
+    sector: "oil-gas",
+    incidentName: "TRITON / TRISIS Petrochemical Safety System Attack",
+    year: 2017,
+    industry: "Petroleum",
+    incidentCode: "OTCAD-CASE-058 / TRITON-2017",
+    actor: "Central Scientific Research Institute of Chemistry and Mechanics (CNIIHM)",
+    attackVector: "TriStation proprietary protocol exploitation and memory injection",
+    targetComponent: "Schneider Electric Triconex Safety Instrumented System (SIS) MP3008",
+    realWorldImpact:
+      "Nation-state malware designed to overwrite Safety Instrumented Systems logic to disable emergency shutdown (ESD) protections in a petrochemical complex.",
+    realWorldResolution:
+      "A bug in the adversary's shellcode triggered an inadvertent fail-safe trip, shutting down the plant and alerting engineers before physical damage occurred.",
+    drillComparison:
+      "Your drill tests reactor vessel pressure limits. Physical air-gap of safety controller communication blocks memory injection and keeps safety trip logic intact.",
+    searchFilterTerm: "TRITON",
+  },
+  manufacturing: {
+    sector: "manufacturing",
+    incidentName: "Stuxnet Natanz Centrifuge Sabotage",
+    year: 2010,
+    industry: "Electronic Manufacturing",
+    incidentCode: "OTCAD-CASE-001 / STUXNET-2010",
+    actor: "Operation Olympic Games (US / Israel)",
+    attackVector:
+      "Infected USB flash drives bridging physical air-gap, 4 zero-days, Step 7 rootkit",
+    targetComponent:
+      "Siemens S7-315 and S7-417 PLCs controlling Fararo Paya variable frequency drives",
+    realWorldImpact:
+      "Secretly accelerated uranium centrifuges to 1,410 Hz then decelerated to 2 Hz while replaying 21 seconds of normal telemetry to SCADA monitors.",
+    realWorldResolution:
+      "Physically destroyed approximately 1,000 centrifuges via resonance fatigue over 12 months, delaying enrichment capability by 2 years.",
+    drillComparison:
+      "Your drill tests centrifuge vibration and speed anomalies. Out-of-band physical isolation terminates the malicious frequency cycling.",
+    searchFilterTerm: "Stuxnet",
+  },
+  port: {
+    sector: "port",
+    incidentName: "Maersk NotPetya Global Logistics Wiper Cyberattack",
+    year: 2017,
+    industry: "Transportation",
+    incidentCode: "OTCAD-CASE-053 / NOTPETYA-2017",
+    actor: "Sandworm (Russian GRU Unit 74455)",
+    attackVector: "Compromised MeDoc accounting software update, EternalBlue SMB traversal",
+    targetComponent: "Terminal Operating System (TOS), Active Directory, Port Gate RFID Servers",
+    realWorldImpact:
+      "Destructive wiper encrypted 76 port terminals and 4,000 servers within 7 minutes, halting global shipping logistics.",
+    realWorldResolution:
+      "Maersk reconstructed their entire Active Directory domain from a single offline domain controller in Ghana that was disconnected during a power outage.",
+    drillComparison:
+      "Your drill tests port gate and crane automation systems. Network segregation prevents lateral wiper traversal from admin networks to container handling PLCs.",
+    searchFilterTerm: "Maersk",
+  },
+  "smart-building": {
+    sector: "smart-building",
+    incidentName: "Target Corporate HVAC Supply Chain Data Breach",
+    year: 2013,
+    industry: "Commercial Facility",
+    incidentCode: "OTCAD-CASE-029 / TARGET-2013",
+    actor: "FIN6 / Cybercrime Syndicate",
+    attackVector: "Stolen vendor portal credentials from refrigeration contractor Fazio Mechanical",
+    targetComponent: "Facilities Management HVAC Gateway & Enterprise Active Directory Bridge",
+    realWorldImpact:
+      "Adversary compromised refrigeration vendor laptop, then pivoted through unsegmented corporate facilities network to compromise point-of-sale systems.",
+    realWorldResolution:
+      "Resulted in theft of 40 million credit card numbers and $202M in cleanup costs; catalyzed mandatory OT/IT network segmentation standards.",
+    drillComparison:
+      "Your drill tests HVAC chiller and air handling loops. Segmenting building automation controls from IT enterprise prevents lateral infection pivot.",
+    searchFilterTerm: "Target",
+  },
+};
 
 export const OtcadBrowserPanel: React.FC<OtcadBrowserPanelProps> = ({
   onClose,
   onSelectIncident,
   initialIndustry,
+  sector = "water",
+  exercise,
+  t = 0,
+  activeIdx = -1,
+  isolatedNodes,
 }) => {
   const [summary, setSummary] = useState<OtcadSummary | null>(null);
   const [incidents, setIncidents] = useState<OtcadAttackRecord[]>([]);
@@ -21,6 +164,14 @@ export const OtcadBrowserPanel: React.FC<OtcadBrowserPanelProps> = ({
   const [selectedIndustry, setSelectedIndustry] = useState<string>(initialIndustry || "ALL");
   const [selectedAttackType, setSelectedAttackType] = useState<string>("ALL");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Active scenario historical precedent benchmark
+  const activeBenchmark = useMemo(() => {
+    return HISTORICAL_BENCHMARKS[sector] || HISTORICAL_BENCHMARKS["water"];
+  }, [sector]);
+
+  // Check if operator intervened in the current simulation
+  const hasIntervened = isolatedNodes ? isolatedNodes.size > 0 : false;
 
   useEffect(() => {
     getOtcadSummaryFn()
@@ -98,6 +249,126 @@ export const OtcadBrowserPanel: React.FC<OtcadBrowserPanelProps> = ({
             </button>
           )}
         </div>
+      </div>
+
+      {/* SECTION 1: CURRENT SCENARIO HISTORICAL BENCHMARK ANALOG */}
+      <div className="border-2 border-accent bg-[#0d0d12] p-4 sm:p-5 space-y-4 shadow-comic-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
+          <div className="flex items-center gap-2">
+            <span className="size-2.5 bg-accent inline-block animate-pulse" />
+            <span className="font-display font-bold text-accent text-sm uppercase tracking-wider">
+              [CURRENT SCENARIO HISTORICAL BENCHMARK ANALOG //{" "}
+              {activeBenchmark.sector.toUpperCase()} RANGE]
+            </span>
+            <span className="text-[10px] bg-black/60 px-2 py-0.5 border border-rule text-foreground font-bold uppercase">
+              {activeBenchmark.incidentCode}
+            </span>
+          </div>
+          <span className="text-[10px] font-mono text-muted-foreground">
+            1:1 REAL-WORLD INDUSTRIAL PRECEDENT BENCHMARK
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Precedent Overview */}
+          <div className="lg:col-span-7 space-y-2.5">
+            <div>
+              <div className="text-[10px] text-muted-foreground uppercase font-bold flex items-center gap-2">
+                <span>
+                  {activeBenchmark.year} · {activeBenchmark.industry}
+                </span>
+                <span>·</span>
+                <span className="text-warn font-semibold">ATTRIBUTED: {activeBenchmark.actor}</span>
+              </div>
+              <h4 className="font-display font-bold text-base sm:text-lg text-foreground uppercase mt-0.5">
+                {activeBenchmark.incidentName}
+              </h4>
+            </div>
+
+            <div className="bg-black/50 p-3 border border-rule space-y-2 text-xs">
+              <div>
+                <strong className="text-accent uppercase text-[10px] block font-mono">
+                  [ATTACK VECTOR & TARGET]:
+                </strong>
+                <p className="text-foreground/90 mt-0.5 leading-snug">
+                  <span className="text-warn">{activeBenchmark.attackVector}</span> targeting{" "}
+                  <span className="text-accent">{activeBenchmark.targetComponent}</span>.
+                </p>
+              </div>
+              <div>
+                <strong className="text-accent uppercase text-[10px] block font-mono">
+                  [REAL-WORLD KINETIC CONSEQUENCE]:
+                </strong>
+                <p className="text-foreground/90 mt-0.5 leading-snug">
+                  {activeBenchmark.realWorldImpact}
+                </p>
+              </div>
+              <div>
+                <strong className="text-accent uppercase text-[10px] block font-mono">
+                  [HISTORICAL MITIGATION & LESSON]:
+                </strong>
+                <p className="text-foreground/80 mt-0.5 leading-snug">
+                  {activeBenchmark.realWorldResolution}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Real-World vs Current Drill Comparison Card */}
+          <div className="lg:col-span-5 flex flex-col justify-between border-2 border-rule bg-black/60 p-3.5 space-y-3">
+            <div className="space-y-2">
+              <span className="text-[10px] text-accent uppercase font-bold tracking-wider block border-b border-rule pb-1">
+                [DRILL VS REAL-WORLD BENCHMARK]
+              </span>
+              <p className="text-xs text-foreground/90 leading-relaxed">
+                {activeBenchmark.drillComparison}
+              </p>
+              <div className="p-2.5 border border-rule bg-black/80 font-mono text-xs">
+                <span className="text-[9px] text-muted-foreground uppercase block font-bold">
+                  OPERATOR DRILL PERFORMANCE
+                </span>
+                <span
+                  className={`font-bold block mt-1 ${hasIntervened ? "text-accent" : "text-warn"}`}
+                >
+                  {hasIntervened
+                    ? `[✓] AIR-GAP INTERVENTION APPLIED (${isolatedNodes?.size ?? 1} ASSET ISOLATED)`
+                    : "[!] ACTIVE DRIFT (PARALLELING REAL-WORLD UNMITIGATED CRISIS)"}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery(activeBenchmark.searchFilterTerm);
+                const found = incidents.find((i) =>
+                  i.name.toLowerCase().includes(activeBenchmark.searchFilterTerm.toLowerCase()),
+                );
+                if (found) {
+                  setSelectedIncident(found);
+                  if (onSelectIncident) onSelectIncident(found);
+                }
+              }}
+              className="w-full py-2 bg-accent text-black font-bold text-xs uppercase border-2 border-black shadow-comic-sm hover:bg-white transition-all cursor-pointer flex items-center justify-center gap-1.5 btn-neo-push"
+            >
+              <span>FILTER OTCAD DOSSIER FOR THIS PRECEDENT</span>
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 2: ALL DECLASSIFIED OTCAD INCIDENT DOSSIERS (127 CASES) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-rule">
+        <div className="flex items-center gap-2">
+          <span className="size-2 bg-muted-foreground inline-block" />
+          <span className="font-display font-bold text-foreground text-sm uppercase tracking-wider">
+            [ALL DECLASSIFIED OTCAD INCIDENT DOSSIERS // 127 CASES]
+          </span>
+        </div>
+        <span className="text-[10px] text-muted-foreground font-mono">
+          SEARCH, FILTER AND ANALYZE 4 DECADES OF PEER-REVIEWED OT ATTACKS
+        </span>
       </div>
 
       {/* Filter and Search Bar */}

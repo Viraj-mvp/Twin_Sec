@@ -198,7 +198,7 @@ function ThreatProfileDetail() {
     const blob = new Blob(
       [
         `TWINSEC FBI BAU INTERROGATION TRANSCRIPT\nDOSSIER: ${actor.name}\nDATE: ${new Date().toLocaleDateString()}\n==================================================\n\n` +
-        lines.join("\n"),
+          lines.join("\n"),
       ],
       { type: "text/plain" },
     );
@@ -262,19 +262,21 @@ function ThreatProfileDetail() {
         <div className="flex border-2 border-ink font-mono text-sm bg-paper w-fit">
           <button
             onClick={() => setActiveTab("dossier")}
-            className={`px-8 py-4 font-bold transition-all uppercase tracking-widest ${activeTab === "dossier"
+            className={`px-8 py-4 font-bold transition-all uppercase tracking-widest ${
+              activeTab === "dossier"
                 ? "bg-ink text-paper border-b-4 border-ink"
                 : "bg-paper text-ink/60 hover:text-ink hover:bg-ink/5 border-b-4 border-transparent"
-              }`}
+            }`}
           >
             📄 BAU DOSSIER
           </button>
           <button
             onClick={() => setActiveTab("interrogation")}
-            className={`px-8 py-4 font-bold transition-all uppercase tracking-widest border-l-2 border-ink ${activeTab === "interrogation"
+            className={`px-8 py-4 font-bold transition-all uppercase tracking-widest border-l-2 border-ink ${
+              activeTab === "interrogation"
                 ? "bg-danger text-paper border-b-4 border-danger"
                 : "bg-paper text-ink/60 hover:text-danger hover:bg-danger/5 border-b-4 border-transparent"
-              }`}
+            }`}
           >
             🎙️ POST-CAPTURE INTERROGATION
           </button>
@@ -427,8 +429,9 @@ function ThreatProfileDetail() {
                   return (
                     <div
                       key={idx}
-                      className={`flex flex-col space-y-2 ${m.sender === "interrogator" ? "items-end" : "items-start"
-                        }`}
+                      className={`flex flex-col space-y-2 ${
+                        m.sender === "interrogator" ? "items-end" : "items-start"
+                      }`}
                     >
                       <div className="flex items-center gap-2 mono-label text-[10px] text-ink/50 px-1">
                         <span>
@@ -445,10 +448,11 @@ function ThreatProfileDetail() {
                       </div>
 
                       <div
-                        className={`max-w-3xl border-2 transition-all relative ${m.sender === "interrogator"
+                        className={`max-w-3xl border-2 transition-all relative ${
+                          m.sender === "interrogator"
                             ? "bg-paper border-ink text-ink shadow-[4px_4px_0_0_#1a1a1a] p-5"
                             : "bg-ink border-ink text-paper shadow-[4px_4px_0_0_#ef4444] p-6 space-y-4"
-                          }`}
+                        }`}
                       >
                         {/* If actor reply has a BAU Researcher Note, render it as a styled badge */}
                         {m.sender === "actor" && note && (

@@ -16,16 +16,53 @@ import { checkRateLimit, getClientIp } from "../rate-limit.server";
 import type { TwinState } from "../twin/TwinState";
 import type { AttackActionPayload } from "../twin/attacks/AttackEngine";
 
-// In-memory active runtime store (keyed by simulation ID or default singleton for active session)
+// Bounded per-operator/session runtime store (prevents cross-user state collisions)
+const MAX_ACTIVE_RUNTIMES = 50;
+
 declare global {
-  var __twinsec_active_runtime: TwinRuntime | undefined;
+  var __twinsec_active_runtimes: Map<string, TwinRuntime> | undefined;
 }
 
-function getActiveRuntime(scenarioId: string = "water", seed: number = 1337): TwinRuntime {
-  if (!globalThis.__twinsec_active_runtime) {
-    globalThis.__twinsec_active_runtime = new TwinRuntime({ scenarioId, seed });
+function getRuntimeStore(): Map<string, TwinRuntime> {
+  if (!globalThis.__twinsec_active_runtimes) {
+    globalThis.__twinsec_active_runtimes = new Map<string, TwinRuntime>();
   }
-  return globalThis.__twinsec_active_runtime;
+  return globalThis.__twinsec_active_runtimes;
+}
+
+async function resolveRuntimeKey(): Promise<string> {
+  try {
+    const operatorId = await getAuthOperatorId();
+    if (operatorId) return `op:${operatorId}`;
+  } catch {
+    // Guest or unauthenticated context
+  }
+  return `ip:${getClientIp()}`;
+}
+
+function setActiveRuntime(key: string, runtime: TwinRuntime): void {
+  const store = getRuntimeStore();
+  if (store.has(key)) {
+    store.delete(key);
+  } else if (store.size >= MAX_ACTIVE_RUNTIMES) {
+    const oldestKey = store.keys().next().value;
+    if (oldestKey !== undefined) store.delete(oldestKey);
+  }
+  store.set(key, runtime);
+}
+
+async function getActiveRuntime(
+  scenarioId: string = "water",
+  seed: number = 1337,
+): Promise<TwinRuntime> {
+  const key = await resolveRuntimeKey();
+  const store = getRuntimeStore();
+  let runtime = store.get(key);
+  if (!runtime) {
+    runtime = new TwinRuntime({ scenarioId, seed });
+    setActiveRuntime(key, runtime);
+  }
+  return runtime;
 }
 
 // ── Validation Schemas ─────────────────────────────────────────────
@@ -74,8 +111,9 @@ export const startTwinSimulationFn = createServerFn({ method: "POST" })
 
     const seed = data.seed ?? 1337;
     const scenarioId = data.scenarioId ?? "water";
-    globalThis.__twinsec_active_runtime = new TwinRuntime({ scenarioId, seed });
-    const runtime = globalThis.__twinsec_active_runtime;
+    const key = await resolveRuntimeKey();
+    const runtime = new TwinRuntime({ scenarioId, seed });
+    setActiveRuntime(key, runtime);
 
     await experimentStore.createExperiment({
       id: runtime.experimentId,
@@ -92,7 +130,7 @@ export const startTwinSimulationFn = createServerFn({ method: "POST" })
 export const tickTwinSimulationFn = createServerFn({ method: "POST" })
   .validator(TickSimulationSchema)
   .handler(async ({ data }): Promise<any> => {
-    const runtime = getActiveRuntime();
+    const runtime = await getActiveRuntime();
     const dt = data.dt ?? 1.0;
     return runtime.tick(dt);
   });
@@ -111,7 +149,7 @@ export const applyTwinCommandFn = createServerFn({ method: "POST" })
       );
     }
 
-    const runtime = getActiveRuntime();
+    const runtime = await getActiveRuntime();
     const result = runtime.applyCommand(data.command);
     return {
       result,
@@ -133,7 +171,7 @@ export const applyTwinAttackFn = createServerFn({ method: "POST" })
       );
     }
 
-    const runtime = getActiveRuntime();
+    const runtime = await getActiveRuntime();
     const result = runtime.applyAttack(data as unknown as AttackActionPayload);
     return {
       result,
@@ -145,7 +183,7 @@ export const applyTwinAttackFn = createServerFn({ method: "POST" })
  * Get current authoritative TwinState snapshot
  */
 export const getTwinStateFn = createServerFn({ method: "GET" }).handler(async (): Promise<any> => {
-  const runtime = getActiveRuntime();
+  const runtime = await getActiveRuntime();
   return runtime.getState();
 });
 
@@ -163,7 +201,7 @@ export const getTwinEventsFn = createServerFn({ method: "GET" })
  */
 export const saveTwinSnapshotFn = createServerFn({ method: "POST" }).handler(async () => {
   const operatorId = await getAuthOperatorId();
-  const runtime = getActiveRuntime();
+  const runtime = await getActiveRuntime();
   const state = runtime.getState();
   await experimentStore.saveSnapshot(runtime.experimentId, state.time, state);
   return { success: true, time: state.time, operatorId };

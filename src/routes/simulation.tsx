@@ -17,24 +17,12 @@ const ExplainableAIPanel = lazy(() =>
     default: m.ExplainableAIPanel,
   })),
 );
-const AttackAnatomyPanel = lazy(() =>
-  import("@/components/simulation/AttackAnatomyPanel").then((m) => ({
-    default: m.AttackAnatomyPanel,
-  })),
-);
+
 const SigmaRuleExport = lazy(() =>
   import("@/components/simulation/SigmaRuleExport").then((m) => ({ default: m.SigmaRuleExport })),
 );
 const PacketInspector = lazy(() =>
   import("@/components/simulation/PacketInspector").then((m) => ({ default: m.PacketInspector })),
-);
-const PhaseGuidancePanel = lazy(() =>
-  import("@/components/simulation/PhaseGuidancePanel").then((m) => ({
-    default: m.PhaseGuidancePanel,
-  })),
-);
-const CVEIntelPanel = lazy(() =>
-  import("@/components/simulation/CVEIntelPanel").then((m) => ({ default: m.CVEIntelPanel })),
 );
 const HaiReplayPanel = lazy(() =>
   import("@/components/simulation/HaiReplayPanel").then((m) => ({ default: m.HaiReplayPanel })),
@@ -1887,9 +1875,7 @@ function SimulationPage() {
   const [targetSpeed, setTargetSpeed] = useState(15);
   const [displaySpeed, setDisplaySpeed] = useState(15);
   const [selected, setSelected] = useState<string | null>(null);
-  const [intelTab, setIntelTab] = useState<
-    "packets" | "guidance" | "cve" | "anatomy" | "hai" | "mitre" | "otcad"
-  >("hai");
+  const [intelTab, setIntelTab] = useState<"ai" | "packets" | "hai" | "mitre" | "otcad">("ai");
   const [impactKey, setImpactKey] = useState(0);
   const [activeDecision, setActiveDecision] = useState<Decision | null>(null);
   const [showSigmaModal, setShowSigmaModal] = useState(false);
@@ -1903,6 +1889,7 @@ function SimulationPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [isolatedNodes, setIsolatedNodes] = useState<Set<string>>(new Set());
   const [previewAirGapNode, setPreviewAirGapNode] = useState<string | null>(null);
+  const [blastHudMinimized, setBlastHudMinimized] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const hoverTimeoutRef = useRef<number | null>(null);
   const hoveredNode = useMemo(
@@ -2862,7 +2849,7 @@ function SimulationPage() {
         }
       }
     } else if (cmd === "ai-explain" || cmd === "ai" || cmd === "copilot") {
-      setIntelTab("anatomy");
+      setIntelTab("ai");
       newLogs.push(
         "[+] INITIATING EXPLAINABLE AI COPILOT ANALYSIS...",
         "[*] Cascading query across Multi-Provider AI Gateway...",
@@ -3218,7 +3205,6 @@ function SimulationPage() {
       setExporting(false);
     }
   }, [
-    t,
     targetSpeed,
     choices,
     outcome,
@@ -3479,12 +3465,14 @@ function SimulationPage() {
             </div>
           )}
 
-          {/* FLOATING NON-REFLOWING PRE-FLIGHT AIR-GAP BLAST RADIUS HUD */}
+          {/* FLOATING NON-REFLOWING PRE-FLIGHT AIR-GAP BLAST RADIUS HUD (Docked at bottom to leave topology unobstructed) */}
           {blastRadiusResult && (
-            <div className="absolute top-3 left-3 right-3 sm:left-6 sm:right-6 z-30 pointer-events-auto max-h-[85%] overflow-y-auto">
+            <div className="absolute bottom-3 left-3 right-3 sm:left-6 sm:right-6 z-30 pointer-events-auto max-h-[85%] overflow-y-auto">
               <BlastRadiusHUD
                 result={blastRadiusResult}
                 nodes={NODES}
+                isMinimized={blastHudMinimized}
+                onToggleMinimize={() => setBlastHudMinimized((prev) => !prev)}
                 onConfirmAirGap={(nodeId) => {
                   setIsolatedNodes((prev) => new Set([...Array.from(prev), nodeId]));
                   setPreviewAirGapNode(null);
@@ -3805,98 +3793,97 @@ function SimulationPage() {
             </div>
           </div>
 
-          <div className="w-full">
-            <Suspense fallback={<SimPanelFallback label="EXPLAINABLE AI" />}>
-              <ExplainableAIPanel
-                sector={sector}
-                activeEvent={activeEventObj}
-                onRunCommand={(cmd) => {
-                  setTerminalOpen(true);
-                  setTerminalInput(cmd);
-                  handleTerminalSubmit(undefined, cmd);
-                }}
-              />
-            </Suspense>
-          </div>
-
-          {/* THE 3-PILLAR EMPIRICAL GROUND TRUTH COMMAND DECK */}
+          {/* THE 4 EMPIRICAL GROUND TRUTH & FORENSIC PILLARS */}
           <div className="w-full border-2 border-rule bg-card p-5 sm:p-6 space-y-6 shadow-comic font-mono text-xs">
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between border-b-2 border-rule pb-4 gap-4">
               <div className="space-y-1">
                 <span className="mono-label text-xs text-accent font-bold tracking-wider uppercase">
-                  EMPIRICAL DATASET REPOSITORIES
+                  EMPIRICAL THREAT INTELLIGENCE & OT PROTOCOL FORENSICS
                 </span>
                 <p className="text-[11px] text-foreground/60">
-                  REAL-TIME VALIDATION AGAINST HAICon TESTBED, 127 OTCAD ATTACK DOSSIERS, AND MITRE
-                  FOR ICS
+                  REAL-TIME VALIDATION: WIRE PACKET ANALYZER, HAICON TESTBED SENSOR DRIFT, 127 OTCAD
+                  CASES, AND MITRE FOR ICS
                 </p>
               </div>
 
-              {/* 3 Prominent Primary Pillars */}
+              {/* 5 Primary Telemetry & AI Pillars */}
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIntelTab("ai")}
+                  className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
+                    intelTab === "ai"
+                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm font-black"
+                      : "bg-background text-foreground/80 border-rule hover:border-accent"
+                  }`}
+                >
+                  [01] AI INCIDENT STORY (HUMANISED)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIntelTab("packets")}
+                  className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
+                    intelTab === "packets"
+                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm font-black"
+                      : "bg-background text-foreground/80 border-rule hover:border-accent"
+                  }`}
+                >
+                  [02] SCADA WIRE & SIGMA SIEM
+                </button>
                 <button
                   type="button"
                   onClick={() => setIntelTab("hai")}
                   className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
                     intelTab === "hai"
-                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm"
+                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm font-black"
                       : "bg-background text-foreground/80 border-rule hover:border-accent"
                   }`}
                 >
-                  [01] HAICON SENSOR REPLAY & DRIFT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIntelTab("otcad")}
-                  className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
-                    intelTab === "otcad"
-                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm"
-                      : "bg-background text-foreground/80 border-rule hover:border-accent"
-                  }`}
-                >
-                  [02] OTCAD 127 HISTORIC ATTACKS
+                  [03] HAICON 23.05 SENSOR DRIFT
                 </button>
                 <button
                   type="button"
                   onClick={() => setIntelTab("mitre")}
                   className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
                     intelTab === "mitre"
-                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm"
+                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm font-black"
                       : "bg-background text-foreground/80 border-rule hover:border-accent"
                   }`}
                 >
-                  [03] MITRE ATT&CK FOR ICS
-                </button>
-
-                <div className="h-6 w-px bg-rule mx-1 hidden sm:block" />
-                <button
-                  type="button"
-                  onClick={() => setIntelTab("packets")}
-                  className={`px-2.5 py-1.5 text-[11px] font-mono border transition-colors cursor-pointer ${
-                    intelTab === "packets"
-                      ? "bg-foreground text-background border-foreground font-bold"
-                      : "border-rule text-foreground/60 hover:text-foreground"
-                  }`}
-                >
-                  PACKETS
+                  [04] MITRE ATT&CK FOR ICS
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIntelTab("guidance")}
-                  className={`px-2.5 py-1.5 text-[11px] font-mono border transition-colors cursor-pointer ${
-                    intelTab === "guidance"
-                      ? "bg-foreground text-background border-foreground font-bold"
-                      : "border-rule text-foreground/60 hover:text-foreground"
+                  onClick={() => setIntelTab("otcad")}
+                  className={`px-3 sm:px-4 py-2 text-xs font-bold uppercase transition-all cursor-pointer border-2 ${
+                    intelTab === "otcad"
+                      ? "bg-accent text-accent-foreground border-black shadow-comic-sm font-black"
+                      : "bg-background text-foreground/80 border-rule hover:border-accent"
                   }`}
                 >
-                  PURDUE GUIDANCE
+                  [05] OTCAD 127 CASES
                 </button>
               </div>
             </div>
 
             <Suspense fallback={<SimPanelFallback label={intelTab.toUpperCase()} />}>
-              {/* Tab 1: Live SCADA Protocol Packet Inspector & Modbus Sigma Rule Viewer */}
+              {/* Tab 01: Humanised Explainable AI Incident Story & Root Cause */}
+              {intelTab === "ai" && (
+                <div className="animate-fade-in">
+                  <ExplainableAIPanel
+                    sector={sector}
+                    activeEvent={activeEventObj}
+                    onRunCommand={(cmd) => {
+                      setTerminalOpen(true);
+                      setTerminalInput(cmd);
+                      handleTerminalSubmit(undefined, cmd);
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Tab 02: Live SCADA Protocol Packet Inspector & Modbus Sigma Rule Viewer */}
               {intelTab === "packets" && (
                 <div className="animate-fade-in space-y-3">
                   <div className="flex flex-wrap justify-between items-center gap-2 border-b border-rule pb-2">
@@ -4018,55 +4005,18 @@ function SimulationPage() {
                 </div>
               )}
 
-              {/* Tab 2: Purdue Model & Kill Chain Phase Guidance */}
-              {intelTab === "guidance" && (
-                <div className="animate-fade-in space-y-2">
-                  <PhaseGuidancePanel
-                    sector={sector}
-                    role="BLUE"
-                    currentPhase="CONTAINMENT"
-                    eventTagsSeen={activeEvents.map((e) => e.tag)}
-                    onRunCommand={(cmd) => {
-                      setTerminalOpen(true);
-                      setTerminalInput(cmd);
-                      handleTerminalSubmit(undefined, cmd);
-                    }}
-                  />
-                </div>
-              )}
-
-              {/* Tab 3: CVE & CISA Sector Intelligence */}
-              {intelTab === "cve" && (
-                <div className="animate-fade-in space-y-2">
-                  <CVEIntelPanel
-                    nodeId={
-                      selected ||
-                      (activeIdx >= 0 ? EVENTS[activeIdx].node : NODES[0]?.id || "plc-3")
-                    }
-                    nodeLabel={
-                      selected || (activeIdx >= 0 ? EVENTS[activeIdx].node.toUpperCase() : "PLC-3")
-                    }
-                    onClose={() => setSelected(null)}
-                  />
-                </div>
-              )}
-
-              {/* Tab 4: Attack Anatomy & 3 Attack Surfaces Reference */}
-              {intelTab === "anatomy" && (
-                <div className="animate-fade-in space-y-2">
-                  <AttackAnatomyPanel
-                    sector={sector}
-                    adversary={exercise.adversary}
-                    protocol={exercise.protocols}
-                  />
-                </div>
-              )}
-
-              {/* Tab 5: Real HAI Continuous Telemetry Replay & ML Ground-Truth Evaluation */}
+              {/* Tab 2: Real HAI Continuous Telemetry Replay & ML Ground-Truth Evaluation */}
               {intelTab === "hai" && (
                 <div className="animate-fade-in flex justify-center">
                   <HaiReplayPanel
                     onClose={() => setIntelTab("packets")}
+                    sector={sector}
+                    t={t}
+                    totalTime={TOTAL}
+                    activeIdx={activeIdx}
+                    activeEvent={activeIdx >= 0 ? EVENTS[activeIdx] : null}
+                    isolatedNodes={isolatedNodes}
+                    choices={choices}
                     onApplyAdvisory={(adv) => {
                       setShareToast(`[ADVISORY APPLIED]: ${adv.incidentId}`);
                       setTerminalLogs((prev) => [
@@ -4084,6 +4034,11 @@ function SimulationPage() {
                 <div className="animate-fade-in flex justify-center">
                   <MitreIcsExplorerPanel
                     onClose={() => setIntelTab("packets")}
+                    sector={sector}
+                    exercise={exercise}
+                    activeEvents={EVENTS.slice(0, activeIdx + 1)}
+                    activeIdx={activeIdx}
+                    isolatedNodes={isolatedNodes}
                     onSelectTechnique={(tech) => {
                       setShareToast(`[TTP SELECTED]: ${tech.externalId} - ${tech.name}`);
                       setTerminalLogs((prev) => [
@@ -4101,6 +4056,11 @@ function SimulationPage() {
                 <div className="animate-fade-in flex justify-center">
                   <OtcadBrowserPanel
                     onClose={() => setIntelTab("packets")}
+                    sector={sector}
+                    exercise={exercise}
+                    t={t}
+                    activeIdx={activeIdx}
+                    isolatedNodes={isolatedNodes}
                     initialIndustry={
                       sector === "power"
                         ? "Power and Utilities"
@@ -5149,15 +5109,16 @@ function DecisionOverlay({
             <p className="mono-label !text-ink/60">
               OPERATOR DECISION REQUIRED · T+{fmt(decision.t)}
             </p>
-            <span className="mono-label px-2 py-0.5 bg-accent text-accent-foreground text-[10px]">
+            <span className="mono-label px-2 py-0.5 bg-accent text-accent-foreground text-[10px] font-bold">
               ACT vs DEFEND
             </span>
           </div>
-          <p className="font-serif text-2xl sm:text-4xl italic mt-3 leading-[1.05]">
+          <p className="font-serif text-2xl sm:text-4xl italic mt-3 leading-[1.05] text-ink">
             {decision.question}
           </p>
           <p className="font-mono text-xs sm:text-sm text-ink/70 mt-4 leading-relaxed">
-            {decision.trigger.toUpperCase()} · {decision.context}
+            <strong className="text-ink">{decision.trigger.toUpperCase()}:</strong>{" "}
+            {decision.context}
           </p>
         </div>
 
@@ -5171,7 +5132,9 @@ function DecisionOverlay({
               <p className="mono-label font-bold text-accent">
                 {o.id === "ACT" ? "[ACT] OPERATIONAL OVERRIDE" : "[DEFEND] AIR-GAP & ATTESTATION"}
               </p>
-              <p className="display text-2xl sm:text-3xl mt-2 leading-none">{o.label}</p>
+              <p className="display text-2xl sm:text-3xl mt-2 leading-none text-inherit">
+                {o.label}
+              </p>
               <p className="font-serif text-sm sm:text-base italic mt-4 leading-snug opacity-80 group-hover:opacity-100">
                 → {o.consequence}
               </p>

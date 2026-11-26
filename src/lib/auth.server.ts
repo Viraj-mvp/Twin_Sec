@@ -19,8 +19,8 @@ function signSessionToken(token: string): string {
 function verifyAndExtractToken(rawCookie: string): string | undefined {
   const dotIdx = rawCookie.lastIndexOf(".");
   if (dotIdx === -1) {
-    // Backward-compatibility fallback for unsigned legacy tokens
-    return rawCookie;
+    // Reject unsigned cookies; all session cookies must carry an HMAC signature
+    return undefined;
   }
   const token = rawCookie.slice(0, dotIdx);
   const signature = rawCookie.slice(dotIdx + 1);

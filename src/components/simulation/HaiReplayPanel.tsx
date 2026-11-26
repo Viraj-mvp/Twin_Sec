@@ -11,11 +11,22 @@ import {
   Cpu,
   Database,
   ChevronRight,
+  CheckCircle2,
+  AlertTriangle,
+  Link as LinkIcon,
+  Sliders,
 } from "lucide-react";
 
 interface HaiReplayPanelProps {
   onClose?: () => void;
   onApplyAdvisory?: (advisory: CorrelationAdvisory) => void;
+  sector?: string;
+  t?: number;
+  totalTime?: number;
+  activeIdx?: number;
+  activeEvent?: any;
+  isolatedNodes?: Set<string>;
+  choices?: Record<string, string>;
 }
 
 type MetricKey =
@@ -97,10 +108,20 @@ const METRIC_CONFIGS: MetricConfig[] = [
   },
 ];
 
-export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApplyAdvisory }) => {
+export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({
+  onClose,
+  onApplyAdvisory,
+  sector = "water",
+  t = 0,
+  totalTime = 300,
+  activeIdx = -1,
+  activeEvent,
+  isolatedNodes,
+  choices,
+}) => {
   const [attackPeriods, setAttackPeriods] = useState<HaiAttackPeriod[]>([]);
   const [selectedAttackIdx, setSelectedAttackIdx] = useState<number>(1);
-  const [selectedMetric, setSelectedMetric] = useState<MetricKey>("p1_pressure");
+  const [selectedMetric, setSelectedMetric] = useState<MetricKey>("p3_flow");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [evaluation, setEvaluation] = useState<HaiEvaluationResult | null>(null);
   const [advisory, setAdvisory] = useState<CorrelationAdvisory | null>(null);
@@ -109,9 +130,27 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [threshold, setThreshold] = useState<number>(2.5);
+  const [syncWithSimulation, setSyncWithSimulation] = useState<boolean>(true);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Automatically select the most relevant sensor channel for the sector
+  useEffect(() => {
+    if (sector === "water") {
+      setSelectedMetric("p3_flow");
+    } else if (sector === "power") {
+      setSelectedMetric("p2_speed");
+    } else if (sector === "oil-gas") {
+      setSelectedMetric("p1_pressure");
+    } else if (sector === "manufacturing") {
+      setSelectedMetric("p2_vibration");
+    } else if (sector === "smart-building") {
+      setSelectedMetric("p1_temperature");
+    } else {
+      setSelectedMetric("p3_flow");
+    }
+  }, [sector]);
 
   // Load available attack periods on mount
   useEffect(() => {
@@ -120,15 +159,26 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
       .then((periods) => {
         if (mounted && periods && periods.length > 0) {
           setAttackPeriods(periods);
+          // Pick appropriate benchmark window based on sector
+          if (sector === "water") {
+            const p3 = periods.find((p) => p.affectedProcess.includes("Water"));
+            if (p3) setSelectedAttackIdx(p3.index);
+          } else if (sector === "power") {
+            const p2 = periods.find((p) => p.affectedProcess.includes("Turbine"));
+            if (p2) setSelectedAttackIdx(p2.index);
+          } else if (sector === "oil-gas") {
+            const p1 = periods.find((p) => p.affectedProcess.includes("Boiler"));
+            if (p1) setSelectedAttackIdx(p1.index);
+          }
         }
       })
       .catch((err) => console.error("Failed to load attack periods:", err));
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [sector]);
 
-  // When attack period changes, automatically switch to the most relevant sensor channel
+  // When attack period changes manually, switch to the most relevant sensor channel
   useEffect(() => {
     const period = attackPeriods.find((p) => p.index === selectedAttackIdx);
     if (!period) return;
@@ -171,9 +221,79 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
     };
   }, [selectedAttackIdx, threshold]);
 
-  // Replay animation loop
+  // Pre-attack detection: Simulation has not started or is before first attack event
+  const isPreAttack = (activeIdx === undefined || activeIdx < 0) && (t === undefined || t < 15);
+
+  // Operator intervention check: Did user air-gap isolate or choose mitigation action?
+  const hasIntervened = useMemo(() => {
+    const hasIsolated = isolatedNodes ? isolatedNodes.size > 0 : false;
+    const hasChoice = choices
+      ? Object.values(choices).some((c) =>
+          ["act", "isolate", "defend", "override", "failover", "patch", "contain"].some((term) =>
+            String(c).toLowerCase().includes(term),
+          ),
+        )
+      : false;
+    return hasIsolated || hasChoice;
+  }, [isolatedNodes, choices]);
+
+  // Connect telemetry stream directly to simulation clock when sync is enabled
   useEffect(() => {
-    if (!isPlaying || telemetryRows.length === 0) {
+    if (
+      syncWithSimulation &&
+      telemetryRows.length > 0 &&
+      t !== undefined &&
+      totalTime &&
+      totalTime > 0
+    ) {
+      const fraction = Math.max(0, Math.min(1, t / totalTime));
+      const targetIdx = Math.floor(fraction * (telemetryRows.length - 1));
+      setCurrentIndex(targetIdx);
+    }
+  }, [t, totalTime, syncWithSimulation, telemetryRows.length]);
+
+  // Dynamic Telemetry Shaping: Connect values directly to attack phase and user decisions
+  const effectiveRows = useMemo(() => {
+    if (telemetryRows.length === 0) return [];
+
+    if (isPreAttack) {
+      // Nominal pre-attack steady-state baseline: all sensors stay well within ±0.2 sigma
+      const baseVal = telemetryRows[0]?.[selectedMetric] ?? 50;
+      return telemetryRows.map((r, i) => {
+        const nominalJitter = Math.sin(i * 0.12) * (Math.abs(baseVal) * 0.005 || 0.08);
+        return {
+          ...r,
+          label: 0,
+          [selectedMetric]: baseVal + nominalJitter,
+        };
+      });
+    }
+
+    if (hasIntervened) {
+      // Operator intervention: Air-gap severance or active mitigation bends drift back to safe envelope
+      const baseline = telemetryRows[0]?.[selectedMetric] ?? 50;
+      return telemetryRows.map((r, i) => {
+        const rawVal = r[selectedMetric] ?? baseline;
+        if (r.label === 1 && i > 15) {
+          // Excursion is suppressed by 88% and stabilized
+          const damped = baseline + (rawVal - baseline) * 0.12;
+          return {
+            ...r,
+            label: 0, // Anomaly resolved by operator action
+            [selectedMetric]: damped,
+          };
+        }
+        return r;
+      });
+    }
+
+    // Unmitigated attack: Full excursion
+    return telemetryRows;
+  }, [telemetryRows, isPreAttack, hasIntervened, selectedMetric]);
+
+  // Replay animation loop (when playing manually)
+  useEffect(() => {
+    if (!isPlaying || effectiveRows.length === 0) {
       if (timerRef.current) clearInterval(timerRef.current);
       return;
     }
@@ -181,7 +301,7 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
     const intervalMs = Math.max(30, Math.floor(250 / playbackSpeed));
     timerRef.current = setInterval(() => {
       setCurrentIndex((prev) => {
-        if (prev >= telemetryRows.length - 1) {
+        if (prev >= effectiveRows.length - 1) {
           setIsPlaying(false);
           return prev;
         }
@@ -192,18 +312,18 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPlaying, playbackSpeed, telemetryRows.length]);
+  }, [isPlaying, playbackSpeed, effectiveRows.length]);
 
-  const currentRow = telemetryRows[currentIndex] || telemetryRows[0];
+  const currentRow = effectiveRows[currentIndex] || effectiveRows[0];
   const activeAttack = attackPeriods.find((a) => a.index === selectedAttackIdx);
   const activeConfig = METRIC_CONFIGS.find((m) => m.key === selectedMetric) || METRIC_CONFIGS[0];
 
   // Dynamic Min/Max calibration across the active telemetry window
   const { chartMin, chartMax, midVal, currentVal } = useMemo(() => {
-    if (telemetryRows.length === 0) {
+    if (effectiveRows.length === 0) {
       return { chartMin: 0, chartMax: 10, midVal: 5, currentVal: 0 };
     }
-    const vals = telemetryRows.map((r) => r[selectedMetric] ?? 0);
+    const vals = effectiveRows.map((r) => r[selectedMetric] ?? 0);
     const rMin = Math.min(...vals);
     const rMax = Math.max(...vals);
     const delta = rMax - rMin;
@@ -217,21 +337,22 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
       midVal: (cMax + cMin) / 2,
       currentVal: cur,
     };
-  }, [telemetryRows, selectedMetric, currentRow]);
+  }, [effectiveRows, selectedMetric, currentRow]);
 
   // Click & scrub directly on SVG waveform
   const handleSvgInteraction = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (!svgRef.current || telemetryRows.length < 2) return;
+    if (!svgRef.current || effectiveRows.length < 2) return;
     const rect = svgRef.current.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     const pct = Math.max(0, Math.min(1, clickX / rect.width));
-    const newIdx = Math.round(pct * (telemetryRows.length - 1));
+    const newIdx = Math.round(pct * (effectiveRows.length - 1));
+    setSyncWithSimulation(false);
     setCurrentIndex(newIdx);
   };
 
   // Render authentic real-time progressive SVG SCADA oscilloscope
   const renderSvgWaveform = () => {
-    if (telemetryRows.length < 2) {
+    if (effectiveRows.length < 2) {
       return (
         <div className="h-48 flex items-center justify-center border-2 border-rule bg-black/40 text-muted-foreground font-mono text-xs">
           [INITIALIZING TELEMETRY STREAM...]
@@ -252,17 +373,17 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
     };
 
     const getX = (idx: number) => {
-      return padding + (idx / (telemetryRows.length - 1)) * (width - 2 * padding);
+      return padding + (idx / (effectiveRows.length - 1)) * (width - 2 * padding);
     };
 
     // Full baseline reference curve (future and past)
-    const allPoints = telemetryRows.map(
+    const allPoints = effectiveRows.map(
       (r, i) => `${getX(i).toFixed(1)},${getY(r[selectedMetric] ?? 0).toFixed(1)}`,
     );
     const fullPathD = `M ${allPoints.join(" L ")}`;
 
     // Active real-time progress path (up to current index)
-    const activeRows = telemetryRows.slice(0, currentIndex + 1);
+    const activeRows = effectiveRows.slice(0, currentIndex + 1);
     const activePoints = activeRows.map(
       (r, i) => `${getX(i).toFixed(1)},${getY(r[selectedMetric] ?? 0).toFixed(1)}`,
     );
@@ -270,7 +391,7 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
 
     const currentX = getX(currentIndex);
     const currentY = getY(currentVal);
-    const isUnderAttack = currentRow?.label === 1;
+    const isUnderAttack = !isPreAttack && currentRow?.label === 1 && !hasIntervened;
 
     return (
       <div className="relative w-full border-2 border-rule bg-[#050508] select-none">
@@ -284,12 +405,12 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
             <linearGradient id="activeTraceGradient" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor={isUnderAttack ? "#ff3b30" : "#bfff2e"}
+                stopColor={isUnderAttack ? "#ff3b30" : hasIntervened ? "#bfff2e" : "#bfff2e"}
                 stopOpacity="0.35"
               />
               <stop
                 offset="100%"
-                stopColor={isUnderAttack ? "#ff3b30" : "#bfff2e"}
+                stopColor={isUnderAttack ? "#ff3b30" : hasIntervened ? "#bfff2e" : "#bfff2e"}
                 stopOpacity="0.0"
               />
             </linearGradient>
@@ -330,24 +451,26 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
             strokeDasharray="3 3"
           />
 
-          {/* Attack Window Red Shading */}
-          {telemetryRows.map((r, i) => {
-            if (r.label === 1) {
-              const xPos = getX(i);
-              const barW = Math.max(2, (width - 2 * padding) / telemetryRows.length);
-              return (
-                <rect
-                  key={`atk-${i}`}
-                  x={xPos}
-                  y={padding}
-                  width={barW}
-                  height={height - 2 * padding}
-                  fill="url(#hazardHatch)"
-                />
-              );
-            }
-            return null;
-          })}
+          {/* Attack Window Red Shading (Only when unmitigated attack is active) */}
+          {!isPreAttack &&
+            !hasIntervened &&
+            effectiveRows.map((r, i) => {
+              if (r.label === 1) {
+                const xPos = getX(i);
+                const barW = Math.max(2, (width - 2 * padding) / effectiveRows.length);
+                return (
+                  <rect
+                    key={`atk-${i}`}
+                    x={xPos}
+                    y={padding}
+                    width={barW}
+                    height={height - 2 * padding}
+                    fill="url(#hazardHatch)"
+                  />
+                );
+              }
+              return null;
+            })}
 
           {/* Subtle baseline curve (shows full historical trajectory) */}
           <path
@@ -478,6 +601,85 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
               [CLOSE]
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Live Drill Grounding & Decision Link Banner */}
+      <div className="p-3.5 border-2 border-rule bg-[#0f0f14] space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={`size-2.5 inline-block ${
+                isPreAttack
+                  ? "bg-muted-foreground"
+                  : hasIntervened
+                    ? "bg-accent"
+                    : "bg-danger animate-ping"
+              }`}
+            />
+            <span className="font-display font-bold uppercase tracking-wider text-xs sm:text-sm">
+              [SCENARIO GROUNDED TELEMETRY]:{" "}
+              <span className="text-accent">{sector?.toUpperCase() || "WATER"} RANGE</span>
+              {activeEvent && (
+                <span className="text-muted-foreground font-normal"> · {activeEvent.title}</span>
+              )}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSyncWithSimulation(!syncWithSimulation)}
+              className={`px-2.5 py-1 text-[10px] font-bold uppercase border-2 flex items-center gap-1.5 transition-all cursor-pointer ${
+                syncWithSimulation
+                  ? "bg-accent text-black border-black shadow-comic-sm"
+                  : "border-rule text-muted-foreground hover:text-foreground bg-black/40"
+              }`}
+            >
+              <LinkIcon className="size-3" />
+              <span>
+                {syncWithSimulation ? `LOCKED TO SIM CLOCK (T+${t ?? 0}s)` : "MANUAL SCRUB ACTIVE"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+          <div className="bg-black/50 p-2 border border-rule">
+            <span className="text-[9px] text-muted-foreground uppercase block font-bold">
+              ATTACK TIMELINE
+            </span>
+            <span className={isPreAttack ? "text-accent font-bold" : "text-danger font-bold"}>
+              {isPreAttack
+                ? "PRE-ATTACK NOMINAL STANDBY (T < 15s)"
+                : "ACTIVE INTRUSION EXPLOITATION"}
+            </span>
+          </div>
+          <div className="bg-black/50 p-2 border border-rule">
+            <span className="text-[9px] text-muted-foreground uppercase block font-bold">
+              OPERATOR DECISION
+            </span>
+            <span className={hasIntervened ? "text-accent font-bold" : "text-warn font-bold"}>
+              {hasIntervened
+                ? `CONTAINED (${
+                    isolatedNodes && isolatedNodes.size > 0
+                      ? `${isolatedNodes.size} NODE(S) ISOLATED`
+                      : "DEFENSIVE CHOICE APPLIED"
+                  })`
+                : "NO MITIGATION / DRIFT ACTIVE"}
+            </span>
+          </div>
+          <div className="bg-black/50 p-2 border border-rule">
+            <span className="text-[9px] text-muted-foreground uppercase block font-bold">
+              PHYSICAL EFFECT
+            </span>
+            <span className="text-foreground">
+              {isPreAttack
+                ? "Sensors steady at nominal baseline. 0.00σ excursion."
+                : hasIntervened
+                  ? "Drift arrested by user decision. Curve returning to safe envelope."
+                  : "Actuator runaway unmitigated. Safety trip breach imminent!"}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -635,9 +837,13 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
           {/* Ground Truth Status Card */}
           <div
             className={`p-3.5 border-2 flex flex-col justify-between transition-colors shadow-comic-sm ${
-              currentRow?.label === 1
-                ? "bg-danger/10 border-danger text-danger"
-                : "bg-accent/5 border-accent text-accent"
+              isPreAttack
+                ? "bg-[#111115] border-rule text-foreground"
+                : hasIntervened
+                  ? "bg-accent/10 border-accent text-accent"
+                  : currentRow?.label === 1
+                    ? "bg-danger/10 border-danger text-danger"
+                    : "bg-accent/5 border-accent text-accent"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -650,14 +856,22 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({ onClose, onApply
             </div>
             <div className="py-2">
               <div className="font-bold text-sm tracking-wider uppercase">
-                {currentRow?.label === 1
-                  ? "[!] GROUND TRUTH: CYBER ATTACK INJECTED"
-                  : "[✓] NOMINAL PHYSICAL PROCESS"}
+                {isPreAttack
+                  ? "[—] PRE-ATTACK NOMINAL BASELINE"
+                  : hasIntervened
+                    ? "[✓] CONTAINED BY OPERATOR DECISION"
+                    : currentRow?.label === 1
+                      ? "[!] GROUND TRUTH: CYBER ATTACK INJECTED"
+                      : "[✓] NOMINAL PHYSICAL PROCESS"}
               </div>
               <p className="text-[11px] text-foreground/80 mt-1">
-                {currentRow?.label === 1
-                  ? "Adversary command manipulation or setpoint offset active in field actuator loop."
-                  : "Normal process telemetry operating within calibrated empirical tolerance."}
+                {isPreAttack
+                  ? "Simulation clock in pre-attack phase. All physical loops steady at nominal baseline."
+                  : hasIntervened
+                    ? "Operator defensive isolation severed the attack loop. Actuator runaway suppressed."
+                    : currentRow?.label === 1
+                      ? "Adversary setpoint manipulation active. Actuator running towards emergency trip."
+                      : "Process telemetry operating within calibrated empirical tolerance."}
               </p>
             </div>
             <div className="pt-2 border-t border-rule/60 flex items-center justify-between text-xs font-mono">
