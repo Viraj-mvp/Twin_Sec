@@ -6,7 +6,6 @@ export { TwinSecLogo } from "./branding/TwinSecLogo";
 export { CyberNetworkCanvas } from "./canvas/CyberNetworkCanvas";
 export { CyberRadarCanvas } from "./canvas/CyberRadarCanvas";
 export { TwinSecTacticalMatrix } from "./canvas/TwinSecTacticalMatrix";
-export { TwinSecMatrixCanvas } from "./canvas/TwinSecMatrixCanvas";
 
 // Layout & Global Navigation
 export { KineticOperatorNav } from "./layout/KineticOperatorNav";
