@@ -6,7 +6,7 @@
 
 [![React 19](https://img.shields.io/badge/React-19.2.0-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.2.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TanStack Start](https://img.shields.io/badge/TanStack_Start-v1.167.50-FF4154?style=flat-square&logo=react)](https://tanstack.com/start)
+[![TanStack Start](https://img.shields.io/badge/TanStack_Start-v1.168.60-FF4154?style=flat-square&logo=react)](https://tanstack.com/start)
 [![SQLite WAL](https://img.shields.io/badge/SQLite-WAL_Mode-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-v0.45.2-C5F74F?style=flat-square&logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
 [![MITRE ICS](https://img.shields.io/badge/MITRE_ATT%26CK-ICS_STIX_2.1-FF4D4D?style=flat-square)](https://attack.mitre.org/matrices/ics/)
@@ -15,132 +15,129 @@
 [![License](https://img.shields.io/badge/License-Proprietary_Research-8892A4?style=flat-square)](#)
 
 <p align="center">
-  <b>TwinSec</b> is a full-stack, local <b>Industrial Cyber-Physical Range &amp; Real-Time Digital Twin Security Simulator</b>.<br/>
-  Engineered for industrial control systems (ICS/OT) researchers, SCADA security engineers, and SOC operators, it combines deterministic differential process physics modeling, dynamic Purdue-model BFS network reachability, native binary Modbus/DNP3 decoders, real-world HAI 23.05 testbed data, and an interactive in-browser Kali CLI terminal (`root@twinsec:~#`).
+  <b>TwinSec</b> is a local, deterministic <b>Industrial Cyber-Physical Range &amp; Digital Twin Security Simulator</b>.<br/>
+  Built for ICS/OT security researchers, SCADA engineers, and SOC defenders, TwinSec models how IT/OT network compromises propagate down the Purdue hierarchy into real physical equipment degradation—and how targeted network air-gapping, register overrides, and safety interlocks arrest cyber-physical cascades.
 </p>
 
-[⚡ Live Capabilities](#-key-capabilities) • [📊 Metrics Dashboard](#-operational-telemetry--system-metrics) • [🏛️ Purdue Model Flow](#️-purdue-hierarchy--air-gap-severance) • [💻 Tactical CLI](#-tactical-operator-cli-cyber-range) • [🏭 7 Sector Topologies](#-supported-sectors--schematics) • [🧪 Physics Math Models](#-mathematical-physics-drift-models) • [🚀 Quickstart](#-developer-quickstart)
+[🧭 What TwinSec Solves](#-what-twinsec-is-about) • [📊 Metrics Dashboard](#-operational-telemetry--system-metrics) • [🏛️ Purdue Architecture](#️-purdue-hierarchy--air-gap-severance) • [🏭 Sector Designations](#-critical-infrastructure-sectors--designations) • [🧪 Physics Models](#-mathematical-physics-drift-models) • [💻 Tactical CLI](#-tactical-operator-cli-cyber-range) • [🚀 Quickstart](#-developer-quickstart)
 
 </div>
+
+---
+
+## 🧭 What TwinSec Is About
+
+Most cybersecurity simulators stop at packet logs or IT host alerts. In Industrial Control Systems (ICS) and Operational Technology (OT), however, a compromised engineering workstation or forged control command does not merely leak data—it alters valve positions, governor setpoints, chemical concentrations, turbine rotor frequencies, and safety relays.
+
+**TwinSec bridges the cyber-physical gap** by coupling an interactive OT network graph with deterministic physical-process equations and historical ICS threat intelligence:
+
+- **Cyber-to-Physical Causality:** Compromising a PLC or overwriting a controller register (`Modbus TCP` / `DNP3` / `IEC 60870-5-104`) directly drives continuous physical process variables rather than pre-scripted visual animations.
+- **Deterministic Reproducibility:** Seeded PRNG execution (`Mulberry32`) and discrete time-stepped solvers ensure that identical attack paths and operator interventions yield bit-for-bit reproducible outcomes.
+- **Empirical Testbed Grounding:** Process baselines, anomaly thresholds, and adversary TTPs are calibrated against the **HAI 23.05** industrial testbed dataset, **MITRE ATT&CK for ICS (STIX 2.1)**, and **OTCAD** historical cyber-physical incidents.
+- **Defensive Containment Engineering:** Operators defend live infrastructure from an embedded tactical CLI (`root@twinsec:~#`), isolating compromised zones via Breadth-First Search (BFS) graph severance, patching controller logic, and exporting Sigma detection rules and forensic audit dossiers.
 
 ---
 
 ## 📊 Operational Telemetry & System Metrics
 
 <div align="center">
-  <img src="./public/assets/twinsec-metrics.svg" alt="TwinSec Lowlighter-Style System Metrics Dashboard" width="100%" />
+  <img src="./public/assets/twinsec-metrics.svg" alt="TwinSec System Metrics Overview" width="100%" />
 </div>
 
 ---
 
-## ⚡ Key Capabilities
+## ⚡ Core Engineering Specialties
 
-```
-THE TWINSEC INDUSTRIAL THREAT MATRIX
-├── 01. DIFFERENTIAL PROCESS PHYSICS  -> Continuous ODE solvers for chemical dosing & synchronous generator swing equations
-├── 02. PURDUE MULTI-RING REACHABILITY -> BFS graph algorithm calculating attack traversal & instant air-gap severance (<0.03ms)
-├── 03. IN-BROWSER KALI CLI TERMINAL   -> Tactical operator CLI (attack, isolate, patch, override, scan, decide, status)
-├── 04. BINARY ICS PROTOCOL DECODERS   -> Low-level frame decoders for Modbus TCP (FC03, FC06, FC16) & DNP3 with CRC-16
-├── 05. GROUND TRUTH HAI 23.05 REPLAY  -> Slices & streams empirical multi-loop telemetry from the Korean ICS testbed
-├── 06. MITRE ATT&CK & SIGMA SYNTHESIS -> Dynamic compilation of exportable Zeek/Suricata & SIEM detection rules in YAML
-└── 07. MULTI-PROVIDER AI ORCHESTRATOR -> Resilient LLM failover: Groq 70B -> Gemini 2.0 -> Cerebras -> OpenRouter -> Ollama
-```
+1. **Causal Differential Process Physics (`src/lib/twin/`):**
+   Continuous Ordinary Differential Equation (ODE) solvers model physical plant dynamics—most completely in **Municipal Water Treatment** (hydraulic flow, settling tank volume, chemical dosing kinetics, and WHO/SIS chlorine limits) and **Power Generation & Transmission** (synchronous rotor swing dynamics and bearing thermal rise).
+2. **Purdue Multi-Ring Reachability & Air-Gap Severance (`src/lib/simulation-graph.ts`):**
+   Models industrial networks from Enterprise IT (Level 4) to Field Actuators (Level 0). Every isolation action runs BFS reachability across active edges in `< 0.03 ms` to determine which controllers remain exposed to an adversary pivot and which downstream physical assets are protected.
+3. **Native Binary ICS Protocol Decoders (`src/lib/protocols/decoder.ts`):**
+   Implements byte-level frame parsing for **Modbus TCP** (`FC03`, `FC06`, `FC16` over Port `502`) and **DNP3** (IEEE 1815 Data Link octets, 16-bit CRC verification, and Application Layer `READ` / `WRITE` / `SELECT-OPERATE` / `DIRECT-OPERATE` over Port `20000`).
+4. **Empirical Multi-Loop Anomaly Detection (`src/lib/ml-anomaly-detector.ts`):**
+   Evaluates multi-sensor z-score residuals and HAI 23.05 attack windows across Boiler (`P1`), Turbine (`P2`), Water Treatment (`P3`), and Thermal Power (`P4`) loops.
+5. **Resilient Multi-Provider AI Orchestration (`src/lib/ai-providers.server.ts`):**
+   Routes role briefings, tactical hints, adversary interrogation, and forensic debrief synthesis across `Groq`, `Gemini`, `Cerebras`, `OpenRouter`, and local `Ollama` with strict timeouts and deterministic offline fallbacks.
 
 ---
 
 ## 🏛️ Purdue Hierarchy & Air-Gap Severance
 
-TwinSec structures all industrial environments from **Level 4 (Enterprise IT / EWS)** down to **Level 0 (Physical Field Turbines & Dosing Pumps)**. When an operator triggers an air-gap isolation command (`isolate <node_id>`), TwinSec's **Breadth-First Search (BFS) graph reachability engine** severs the edge matrix in under `0.03ms`, halting downstream cyber-physical degradation:
+TwinSec structures every critical-infrastructure environment according to the **Purdue Enterprise Reference Architecture (PERA)**—from **Level 4 (Enterprise IT / Engineering Workstations)** down to **Level 0 (Physical Field Actuators & Sensors)**. When an operator executes `isolate <node_id>`, the BFS graph engine immediately recalculates reachability and severs lateral propagation paths:
 
 <div align="center">
   <img src="./public/assets/purdue-flow.svg" alt="Purdue Hierarchy & Dynamic Air-Gap Flow" width="100%" />
 </div>
 
 <details>
-<summary><b>🔍 Click to expand Purdue Zone Architecture &amp; Isolation Details</b></summary>
+<summary><b>🔍 Expand Purdue Zone Designations &amp; Role Breakdown</b></summary>
 <br/>
 
-- **Level 4 — Enterprise / Engineering Station (`EWS-04`):** Vendor VPN ingress point; contractor laptop compromised via credential replay.
-- **Level 3.5 — Demilitarized Zone & Historian (`HIST-PI`):** OPC-UA telemetry aggregation; replay buffers primed to deceive SCADA HMIs.
-- **Level 2 — Supervisory Control & OT Switching (`SW-A` / `HMI-11`):** Hirschmann RSP switches and operator consoles traversed laterally via stolen RDP tokens.
-- **Level 1 — Process Automation & Safety Logic (`PLC-3`, `PLC-7`, `SIS-LS`):** Programmable Logic Controllers (Siemens S7-1500, CompactLogix, HIMA SIS).
-- **Level 0 — Physical Field Actuators & Processes (`CENT-Δ`, `BRK-33B`):** 14 MW centrifugal generators, chemical dosing pumps, high-voltage latched breakers.
+- **Level 4 — Enterprise IT / Engineering Workstation (`EWS-04` / `IT-VPN`):** Remote contractor/vendor VPN ingress and engineering project-file repositories; common initial access vector via credential replay or spear-phishing.
+- **Level 3.5 — Industrial DMZ & Process Historian (`HIST-PI` / `DMZ-GW`):** Data diodes, jump hosts, and OPC-UA/Historian buffers that aggregate telemetry and are targeted for HMI trend spoofing.
+- **Level 2 — Supervisory Control & OT Switching (`HMI-11` / `SW-A` / `SCADA`):** Operator consoles and industrial Ethernet switches where adversaries issue unauthorized telecontrol commands.
+- **Level 1 — Basic Control & Safety Instrumented Systems (`PLC-*` / `RTU-*` / `SIS-*`):** Programmable Logic Controllers, protective relays, and independent hardware Safety Instrumented Systems (SIS) governing physical interlocks.
+- **Level 0 — Physical Field Process (`CENT-Δ`, `BRK-33B`, `DOSE-A`, `PUMP-2B`):** Generators, breakers, chemical dosing injectors, compressors, cranes, and chillers where cyber commands manifest as kinetic or chemical impact.
 
 </details>
 
 ---
 
-## 💻 Tactical Operator CLI Cyber Range
+## 🏭 Critical Infrastructure Sectors & Designations
 
-Command the range in real time through the embedded interactive terminal:
+TwinSec models **7 critical-infrastructure sectors** with dedicated Purdue topologies, industrial protocol stacks, and high-resolution schematics. **Power Grid** and **Municipal Water** feature complete continuous ODE process twins, while the remaining 5 sectors operate via causal event-graph propagation and sector-specific telemetry models.
 
-<div align="center">
-  <img src="./public/assets/terminal-demo.svg" alt="Interactive Kali Terminal CLI Demo" width="100%" />
-</div>
+| Sector              | SCADA Target     | Controller & Safety Designations (L1)                           | Physical Actuator & Process Designations (L0)           | Primary Protocols                      | Modeling Depth             |                                                                |
+| :------------------ | :--------------- | :-------------------------------------------------------------- | :------------------------------------------------------ | :------------------------------------- | :------------------------- | :------------------------------------------------------------------------ |
+| **Power Grid**      | `HOLLOW`         | `PLC-3` (Governor), `PLC-7` (Breaker Relay)                     | `CENT-Δ` (14 MW Generator), `BRK-33B` (HV Breaker)      | `IEC 60870-5-104`, `IEC 61850`, `DNP3` | **Full ODE Twin**          |
+| **Municipal Water** | `BASIN`          | `PLC-DOSE` (Chlorine), `PLC-PUMP` (Hydraulics), `SIS-W`         | `DOSE-A` (NaOCl Injector), `PUMP-2B` (Distribution)     | `Modbus TCP`, `OPC-UA`, `DNP3`         | **Full ODE Twin (HAI P3)** |
+| **Oil & Gas**       | `SEVENTH BREATH` | `PLC-DIST` (Fractionation), `PLC-COMP` (Anti-Surge), `SIS-SIL3` | `COMP-1A` (Compressor), `FLARE-B` (Flare Header)        | `Modbus TCP`, `OPC-UA`, `HART`         | Causal Event-Graph         | 
+| **Manufacturing**   | `MISFIRE`        | `PLC-LINE` (Assembly), `PLC-ROBOT` (Motion Cell)                | `ARM-4X` (Robotic Cell), `CONV-2` (Conveyor Drive)      | `PROFINET`, `EtherNet/IP`, `S7comm`    | Causal Event-Graph         | 
+| **Port Logistics**  | `MANIFEST`       | `PLC-CRANE` (Gantry), `PLC-GATE` (TOS Bridge)                   | `STS-01` (Ship-to-Shore Crane), `SPREAD-2` (Spreader)   | `Modbus TCP`, `PROFINET`, `MQTT`       | Causal Event-Graph         |
+| **Smart Building**  | `DESIGO`         | `PLC-HVAC` (AHU Control), `PLC-ACCESS` (Badge Controller)       | `CHILL-1` (Centrifugal Chiller), `DOOR-N` (Access Lock) | `BACnet/IP`, `Modbus TCP`              | Causal Event-Graph         |
+| **Smart City**      | `CORRIDOR`       | `PLC-TRAF` (Traffic Signal), `PLC-TRANS` (Grid Sub-Node)        | `SIGN-12` (VMS Gateway), `SUB-CITY` (Feeder Switch)     | `NTCIP`, `DNP3`, `MQTT`                | Causal Event-Graph         |
 
-### Essential Range Commands
+### Complete Process Twin Spotlight: Municipal Water (`BASIN`)
 
-| Command     | Syntax                          | Operational Consequence                                                                                                       |
-| :---------- | :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------- |
-| `scan`      | `scan [node_id]`                | Queries Purdue layer, open industrial ports (Modbus `502`, DNP3 `20000`, IEC-104 `2404`), and compromise state.               |
-| `isolate`   | `isolate <node_id>`             | **Air-gaps asset from the OT fieldbus.** Halts cascade propagation in $<0.03\text{ms}$ and renders node unreachable.          |
-| `reconnect` | `reconnect <node_id>`           | Restores network physical links and reconnects quarantined device to the OT routing matrix.                                   |
-| `override`  | `override <node> [param] [val]` | Manually forces controller register values (e.g. `override plc-3 freq 50.0`) to arrest physical frequency drift.              |
-| `patch`     | `patch <node_id>`               | Deploys cryptographic firmware attestation and restores golden ladder logic checksums.                                        |
-| `attack`    | `attack <node_id>`              | Deploys simulated adversary exploitation payload (MITRE T0855, T0831) across reachable Purdue edges.                          |
-| `step`      | `step`                          | Advances the attack timeline to the next chronological incident phase.                                                        |
-| `status`    | `status`                        | Reports live physics parameters (frequency $\text{Hz}$, bearing $\text{°C}$, feeder $\text{bar}$), MTTD, MTTR, and load shed. |
-| `sigma`     | `sigma [export]`                | Synthesizes production-ready YAML Sigma rules mapped to active MITRE ATT&CK for ICS techniques.                               |
+Defined in [`src/lib/twin/process/WaterTreatmentProcess.ts`](./src/lib/twin/process/WaterTreatmentProcess.ts) and calibrated to **HAI 23.05 P3** distributions, the Municipal Water twin models the end-to-end physical treatment chain:
 
----
+```text
+Raw Intake ──▶ Intake Pump ──▶ Settling Tank (2000 m³) ──▶ Chemical Dosing (PLC-DOSE / DOSE-A)
+                                                                       │
+Network ◀── Distribution Pump (PLC-PUMP / PUMP-2B) ◀── Contact Tank ◀──┘
+```
 
-## 🏭 Supported Sectors & Schematics
-
-TwinSec models 7 distinct critical infrastructure sectors with custom Purdue topologies and high-resolution CAD schematics:
-
-|       Sector        |   SCADA Target   |            Controller Nodes            |            Physical Actuators             |                            High-Res Schematic                             |
-| :-----------------: | :--------------: | :------------------------------------: | :---------------------------------------: | :-----------------------------------------------------------------------: |
-|   **Power Grid**    |     `HOLLOW`     | `PLC-3` (Governor), `PLC-7` (Breaker)  |   `CENT-Δ` (14MW Generator), `BRK-33B`    |         [`schematic-power.jpg`](./src/assets/schematic-power.jpg)         |
-| **Municipal Water** |     `BASIN`      |   `PLC-DOSE` (Chlorine), `PLC-PUMP`    |      `DOSE-A` (Injector), `PUMP-2B`       |         [`schematic-water.jpg`](./src/assets/schematic-water.jpg)         |
-|    **Oil & Gas**    | `SEVENTH BREATH` | `PLC-DIST` (Fractionation), `PLC-COMP` |     `COMP-1A` (Compressor), `FLARE-B`     |      [`schematic-refinery.jpg`](./src/assets/schematic-refinery.jpg)      |
-|  **Manufacturing**  |    `MISFIRE`     |   `PLC-LINE` (Assembly), `PLC-ROBOT`   |     `ARM-4X` (Robotic Cell), `CONV-2`     | [`schematic-manufacturing.jpg`](./src/assets/schematic-manufacturing.jpg) |
-| **Port Logistics**  |    `MANIFEST`    |    `PLC-CRANE` (Gantry), `PLC-GATE`    |   `STS-01` (Ship-to-Shore), `SPREAD-2`    |          [`schematic-port.jpg`](./src/assets/schematic-port.jpg)          |
-| **Smart Building**  |     `DESIGO`     | `PLC-HVAC` (Air Handler), `PLC-ACCESS` | `CHILL-1` (Centrifugal Chiller), `DOOR-N` |      [`schematic-building.jpg`](./src/assets/schematic-building.jpg)      |
-|   **Smart City**    |    `CORRIDOR`    |  `PLC-TRAF` (Signaling), `PLC-TRANS`   |    `SIGN-12` (VMS Gateway), `SUB-CITY`    |     [`schematic-smartcity.jpg`](./src/assets/schematic-smartcity.jpg)     |
+Every variable is causally coupled: `intakePumpSpeed → intakeFlowRate → settlingTankLevel`, `dosingValvePosition → chlorineInjectionRate → chlorineConcentration`, and `distributionPumpSpeed → distributionFlowRate → distributionPressure`. Independent **Safety Instrumented System (SIS)** hardware interlocks trip automatically if chlorine exceeds `10.0 mg/L`, distribution pressure exceeds `7.0 bar`, or settling tank level exceeds `98%` (unless explicitly bypassed by the adversary).
 
 ---
 
 ## 🧪 Mathematical Physics Drift Models
 
-TwinSec's digital twin models genuine differential physics equations rather than randomized aesthetic charts:
+### 1. Water Treatment Chemical Kinetics & Hydraulics (`WaterTreatmentProcess.ts`)
 
-### 1. Water Treatment Chemical Kinetics (ODE Mass Balance)
+Disinfectant residual concentration $C(t)$ ($\text{mg/L}$) and settling tank volume $V(t)$ ($\text{m}^3$) evolve continuously from the HAI P3 nominal operating point:
 
-The concentration of disinfectant chemical $C(t)$ in the contact basin is governed by the mass-balance differential equation:
+$$V(t) \frac{dC(t)}{dt} = \dot{m}_{\text{dose}}(t) - Q_{\text{out}}(t)\, C(t) - k_d\, C(t)\, V(t)$$
 
-$$V \frac{dC(t)}{dt} = Q_{\text{in}} C_{\text{in}} + \dot{m}_{\text{dose}}(t) - Q_{\text{out}} C(t) - k_d C(t) V$$
+Verified process constants from `WATER_PROCESS_PARAMS`:
 
-Where:
+- **Settling Tank Capacity:** $V_{\max} = 2000\text{ m}^3$ (nominal operating level $65\% = 1300\text{ m}^3$; overflow alarm $95\%$, low alarm $15\%$)
+- **Intake & Distribution Flow:** Max intake $500\text{ m}^3/\text{h}$ ($\eta = 0.92$); max distribution $450\text{ m}^3/\text{h}$ at $3.8\text{ bar}$ nominal ($6.0\text{ bar}$ max no-load)
+- **Chemical Dosing & Decay:** Max injection $\dot{m}_{\max} = 4.0\text{ kg/h}$ at $100\%$ valve (`22.1%` nominal for $2.95\text{ mg/L}$); first-order decay rate $k_d = 0.02\text{ min}^{-1}$
+- **WHO & SIS Safety Thresholds:** Nominal $2.95\text{ mg/L}$ ($\sigma = 0.6\text{ mg/L}$), minimum disinfection $0.2\text{ mg/L}$, taste/odor threshold $4.0\text{ mg/L}$, acute health risk $8.0\text{ mg/L}$, **SIS hard trip** at $10.0\text{ mg/L}$ chlorine / $7.0\text{ bar}$ / $98\%$ level.
 
-- $V = 1200\text{ m}^3$ (Basin volume)
-- $\dot{m}_{\text{dose}}(t) = u_{\text{valve}}(t) \cdot \dot{m}_{\text{max}}$ (Adversary manipulated chlorine dose)
-- $k_d = 0.00015\text{ s}^{-1}$ (Natural chlorine decay constant)
-- Settling tank hydraulic mass balance: $A \frac{dh(t)}{dt} = Q_{\text{in}} - Q_{\text{out}}(h)$
+### 2. Synchronous Power Generator Rotor Dynamics (`PowerGridProcess.ts`)
 
-### 2. Synchronous Power Generator Rotor Dynamics (Swing Equation)
-
-Turbine rotor electrical frequency $f(t)$ and phase deviation obey the electromechanical swing equation:
+Turbine rotor electrical frequency $f(t)$ and bearing temperature $T_b(t)$ obey the electromechanical swing equation:
 
 $$2H \frac{df(t)}{dt} = \left(\frac{P_m(t) - P_e(t)}{S_{\text{rated}}}\right) f_0 - D \cdot (f(t) - f_0)$$
 
-Where:
+Verified process constants from `PowerGridProcess.ts`:
 
-- $H = 4.2\text{ s}$ (Normalized inertia constant of 14 MW turbine)
-- $P_m(t)$ = Mechanical power manipulated via PLC-3 governor valve overwrite
-- $P_e(t)$ = Electrical load demand ($12.8\text{ MW}$)
-- $D = 1.2$ (Damping coefficient)
-- Rotor bearing thermal rise: $\frac{dT_b}{dt} = \frac{P_{\text{friction}}(\omega) - h A (T_b - T_{\text{ambient}})}{C_{\text{thermal}}}$
-- **Breaker Latch Condition:** If $f(t) > 52.5\text{ Hz}$ or $T_b(t) > 95.0\text{ °C}$, breaker `BRK-33B` trips and locks out.
+- **Nominal Grid Frequency:** $f_0 = 50.0\text{ Hz}$
+- **Rotor Inertia Constant:** $H = 4.2\text{ s}$
+- **Mechanical vs. Electrical Power:** $P_m(t)$ driven by governor `PLC-3` valve position against electrical load $P_e(t)$
+- **Breaker Latch & Thermal Trip:** Breaker `BRK-33B` trips and latches on high-frequency excursion ($f(t) > 52.5\text{ Hz}$) or bearing thermal limit ($T_b(t) > 95.0\text{ °C}$).
 
 <div align="center">
   <img src="./public/assets/threat-matrix-card.svg" alt="TwinSec Threat Radar & Consequence Monitor Card" width="100%" />
@@ -148,9 +145,34 @@ Where:
 
 ---
 
+## 💻 Tactical Operator CLI Cyber Range
+
+Operators interact directly with the simulated OT network through the embedded Kali-style CLI (`root@twinsec:~#`):
+
+<div align="center">
+  <img src="./public/assets/terminal-demo.svg" alt="Interactive Kali Terminal CLI Demo" width="100%" />
+</div>
+
+### Range Command Reference
+
+| Command     | Syntax                            | Operational Effect                                                                                                        |
+| :---------- | :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| `scan`      | `scan [node_id]`                  | Inspects Purdue layer, exposed OT ports (`502`, `20000`, `2404`), firmware, and compromise status.                        |
+| `isolate`   | `isolate <node_id>`               | **Air-gaps the asset** from the OT fieldbus via BFS edge severance (`< 0.03 ms`), blocking downstream pivots.             |
+| `reconnect` | `reconnect <node_id>`             | Restores severed physical links and rejoins a quarantined node to the routing matrix.                                     |
+| `override`  | `override <node> [param] [val]`   | Forces controller setpoints/registers (e.g., `override plc-3 freq 50.0`) to stabilize physical drift.                     |
+| `patch`     | `patch <node_id>`                 | Restores golden ladder-logic checksums and remediates vulnerable controller firmware.                                     |
+| `attack`    | `attack <node_id>`                | Injects simulated adversary exploitation payloads (MITRE ICS T0855, T0831) across reachable edges.                        |
+| `step`      | `step`                            | Advances the incident timeline to the next chronological attack or telemetry phase.                                       |
+| `status`    | `status`                          | Displays live physical variables ($\text{Hz}$, $\text{°C}$, $\text{mg/L}$, $\text{bar}$), MTTD, MTTR, and impact metrics. |
+| `sigma`     | `sigma [export]`                  | Compiles YAML Sigma detection rules mapped to observed MITRE ATT&CK for ICS techniques.                                   |
+| `export`    | `export [pdf\|report\|csv\|json]` | Exports run telemetry or generates a 6-page vector forensic dossier PDF.                                                  |
+
+---
+
 ## 🔬 Binary ICS Protocol Decoders
 
-Located in [`src/lib/protocols/decoder.ts`](./src/lib/protocols/decoder.ts), TwinSec implements native byte-level frame parsers:
+Located in [`src/lib/protocols/decoder.ts`](./src/lib/protocols/decoder.ts), TwinSec parses raw hexadecimal/byte payloads for industrial fieldbus protocols:
 
 ```text
 [Modbus TCP MBAP Header]
@@ -165,43 +187,43 @@ Located in [`src/lib/protocols/decoder.ts`](./src/lib/protocols/decoder.ts), Twi
   └─────────────────────────────── Transaction ID: 0x0001
 ```
 
-- **Modbus TCP:** Decodes Function Codes `FC03` (Read Holding), `FC06` (Write Single), and `FC16` (Write Multiple Registers).
-- **DNP3:** Decodes Data Link octets (`0x0564` start bytes, source/destination addressing, link control), 16-bit CRC checks, and Application Layer functions (`READ`, `WRITE`, `SELECT/OPERATE`, `DIRECT OPERATE`).
+- **Modbus TCP (`Port 502`):** Decodes MBAP headers and Function Codes `FC03` (Read Holding Registers), `FC06` (Write Single Register), and `FC16` (Write Multiple Registers).
+- **DNP3 (`IEEE 1815 / Port 20000`):** Decodes Data Link frames (`0x0564` sync octets, source/destination addresses, control byte), 16-bit CRC integrity, and Application Layer commands (`READ`, `WRITE`, `SELECT/OPERATE`, `DIRECT OPERATE`).
 
 ---
 
 ## 📊 Ground Truth Benchmarks & Datasets
 
-TwinSec embeds local, verified industrial security datasets stored in [`dataset/`](./dataset/):
+TwinSec ships with local, offline-verified industrial security datasets under [`dataset/`](./dataset/):
 
 1. **HAI 23.05 ICS Security Dataset (`dataset/hai/hai-23.05/`):**
-   - 4 coupled industrial loops: Boiler (P1), Turbine (P2), Water Treatment (P3), and Thermal Power (P4).
-   - Ground-truth labeled attack windows (Attacks 1–13) used to benchmark TwinSec's multi-sensor z-score anomaly detector.
+   - Multi-loop industrial testbed telemetry (`hai-test1.csv`, `label-test1.csv`, `summary_label1.txt`) spanning Boiler (`P1`), Turbine (`P2`), Water Treatment (`P3`), and Thermal Power (`P4`).
+   - Labeled ground-truth attack windows used to calibrate Water physics and evaluate multi-sensor anomaly detection.
 2. **MITRE ATT&CK for ICS STIX 2.1 (`dataset/mitre/ics-attack.json`):**
-   - 81+ industrial adversary techniques indexed with platforms, tactics, and mitigations.
+   - Complete STIX 2.1 bundle indexing 81+ industrial adversary techniques, tactics, platforms, and mitigations.
 3. **OTCAD Historical Cyber Incidents (`dataset/otcad/cyberattacks.json`):**
-   - Empirical incident repository cataloging Stuxnet, Industroyer, Triton, Maroochy Water, and Colonial Pipeline.
+   - Structured incident repository cataloging landmark OT attacks including Stuxnet, Ukraine Power Grid (Industroyer), Triton/TRISIS, Maroochy Water, and Colonial Pipeline.
 
 ---
 
 ## 🗄️ Database Architecture
 
-TwinSec runs on an immutable SQLite database ([`data/twinsec.db`](./data/twinsec.db)) configured in **Write-Ahead Logging (WAL)** mode via **Drizzle ORM**:
+TwinSec persists state in a local SQLite database ([`data/twinsec.db`](./data/twinsec.db)) configured in **Write-Ahead Logging (WAL)** mode via **Drizzle ORM** ([`src/lib/db/schema.ts`](./src/lib/db/schema.ts)):
 
-```
+```text
 twinsec.db
-├── operators            -> Callsign, clearance level, bcrypt hashes, role
+├── operators            -> Operator callsigns, clearance levels, bcrypt password hashes, roles
 ├── sessions             -> HttpOnly authenticated operator session tokens
-├── training_runs        -> Complete debrief ledger (MW shed, MTTD/MTTR SI units, cost USD)
-├── audit_logs           -> Append-only forensic timeline of every operator action
-├── simulation_scenarios -> Custom AI & operator defined cyber range scenarios
-├── leaderboard_entries  -> Cryptographically verified drill scores
+├── training_runs        -> Drill debrief ledger (sector, branch, MTTD/MTTR, impact cost, role)
+├── audit_logs           -> Append-only forensic timeline of operator & system actions
+├── simulation_scenarios -> Custom AI- and operator-authored cyber range scenarios
+├── leaderboard_entries  -> Recorded drill scores and containment metrics
 ├── mitre_techniques     -> Relational cache of STIX 2.1 ICS TTP definitions
 ├── otcad_incidents      -> Relational cache of historical cyber incident case files
-├── hai_attack_periods   -> Ground-truth anomaly attack index from HAI 23.05
-├── experiments          -> Repeatable simulation experiment seeds & metrics
-├── simulation_events    -> Immutable event store capturing state diffs
-└── simulation_snapshots -> Time-series state checkpoints for instant rollback
+├── hai_attack_periods   -> Ground-truth anomaly attack windows from HAI 23.05
+├── experiments          -> Reproducible simulation experiment seeds & metrics
+├── simulation_events    -> Immutable event store capturing state transitions
+└── simulation_snapshots -> Time-series state checkpoints for deterministic rollback
 ```
 
 ---
@@ -210,36 +232,42 @@ twinsec.db
 
 ### 1. Prerequisites
 
-- **Node.js:** `v20.x` or `v22.x` (LTS recommended)
+- **Node.js:** `v20.x` or `v22.x` (LTS recommended; CI runs on Node `22`)
 - **Package Manager:** `npm` v10+
 
-### 2. Installation & Setup
+### 2. Installation & Environment Setup
 
 ```bash
 # Clone the repository
 git clone https://github.com/viraj-mvp/twinsec.git
 cd twinsec
 
-# Install dependencies
-npm install
+# Install dependencies (use --legacy-peer-deps for React 19 peer alignment)
+npm install --legacy-peer-deps
 
-# Create local environment file
+# Create local environment file from template
 cp .env.example .env
 ```
 
-### 3. Configure AI Providers (Optional but Recommended)
+### 3. Configure Environment & AI Providers
 
-Edit `.env` to supply at least one API key for dynamic threat narration and adversary debrief interrogation:
+Review `.env` (see [`.env.example`](./.env.example)). Local database defaults work out of the box; supplying at least one AI key enables live LLM briefings, adversary chat, and AI forensic dossier synthesis (falling back gracefully to deterministic local engines when offline):
 
 ```env
-GROQ_API_KEY=gsk_your_groq_key_here
-GEMINI_API_KEY=AIzaSy_your_gemini_key_here
-CEREBRAS_API_KEY=csk_your_cerebras_key_here
-OPENROUTER_API_KEY=sk-or-v1_your_openrouter_key_here
+# Database & Session
+DB_PATH=./data/twinsec.db
+SESSION_SECRET=32_byte_random_hex_secret_here
+NODE_ENV=development
 
-# Local Offline Fallback
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=llama3
+# Multi-Provider AI Gateway Keys (Optional — deterministic fallback when omitted)
+GROQ_API_KEY=gsk_your_groq_key_here
+CEREBRAS_API_KEY=csk_your_cerebras_key_here
+GEMINI_API_KEY=AIza_your_gemini_key_here
+OPENROUTER_API_KEY=sk-or_your_openrouter_key_here
+
+# Local Offline LLM Fallback
+OLLAMA_BASE_URL=http://localhost:11434/v1
+OLLAMA_MODEL=qwen2.5:7b
 ```
 
 ### 4. Run Development Server
@@ -248,29 +276,29 @@ OLLAMA_MODEL=llama3
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser to enter the TwinSec War Room.
+Open **[http://localhost:3000](http://localhost:3000)** to enter the TwinSec War Room (`/simulation`), Operations Dashboard (`/dashboard`), Case Files (`/case-files`), Threat Profiles (`/threat-profiles`), and Training Ledger (`/training-ledger`).
 
 ---
 
 ## 🧪 Automated Verification & Diagnostics
 
-TwinSec maintains automated test suites to ensure 100% reproducibility and mathematical consistency:
+All test suites and build gates can be run directly via `npm` scripts defined in [`package.json`](./package.json):
 
 ```bash
 # 1. System Health & Database Diagnostic
-node scripts/health-check.js
+npm run health
 
-# 2. Sector Topology BFS Reachability Benchmark (46 test cases)
-npm run test:topology
+# 2. TypeScript Type Checking & ESLint / Prettier Validation
+npx tsc --noEmit
+npm run lint
 
-# 3. Protocol Decoders, Causal Physics & Seeded PRNG Determinism Suite
-npx tsx --test \
-  src/lib/protocols/__tests__/decoder.test.ts \
-  src/lib/twin/__tests__/CausalChain.test.ts \
-  src/lib/twin/__tests__/Reproducibility.test.ts \
-  src/lib/twin/__tests__/PowerGridCausalChain.test.ts
+# 3. Full Unit, Protocol, Physics, Topology & PDF Test Suite
+npm test
 
-# 4. Production Build Validation
+# 4. End-to-End Browser Verification
+npm run test:e2e
+
+# 5. Production Build Validation
 npm run build
 ```
 
@@ -278,10 +306,10 @@ npm run build
 
 ## 📋 Architectural Boundaries & Limitations
 
-- **Software Emulation:** TwinSec is a software simulation and research testbed. It communicates using binary protocol buffers and differential mathematical models in software; it is not connected to high-voltage equipment or physical hardware racks.
-- **Discrete Integration:** Process dynamics use discrete numerical solvers ($\Delta t = 1.0\text{s}$) optimized for real-time cyber range visualization and tactical drills, not electromagnetic transient analysis (EMTP).
-- **Physics Depth per Sector:** Continuous differential physics is fully active for the **Power Grid** and **Municipal Water** sectors. The remaining 5 sectors currently utilize scenario event graphs, telemetry interpolation, and SCADA schematics.
-- **Zero Remote Telemetry:** All simulation state, user accounts, and drill ledgers are stored strictly in the local SQLite database. TwinSec does not communicate with external command servers or execute live network scanning against third parties.
+- **Software Emulation:** TwinSec is a software cyber-physical simulation and research testbed. It evaluates binary protocol frames and differential process models in software and does not connect to live high-voltage equipment or physical PLC hardware racks.
+- **Discrete Integration:** Process dynamics use discrete numerical solvers ($\Delta t = 1.0\text{s}$) designed for real-time cyber range training and causal analysis, not sub-millisecond electromagnetic transient simulation (EMTP).
+- **Physics Depth per Sector:** Full continuous differential physics is implemented for **Power Grid** and **Municipal Water**. The remaining 5 sectors operate using causal event-graph propagation, Purdue topology reachability, and SCADA schematics.
+- **Local-First Persistence:** All simulation state, operator accounts, and drill ledgers reside locally in SQLite (`data/twinsec.db`). TwinSec never executes live network scans against external third-party hosts.
 
 ---
 
