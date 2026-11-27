@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { safeJsonParse } from "../utils";
 import { z } from "zod";
 import { db } from "../db/db";
 import { trainingRuns, auditLogs } from "../db/schema";
@@ -1158,10 +1159,10 @@ export const exportSimulationJSON = createServerFn({ method: "POST" })
 
     return {
       ...run,
-      isolatedNodes: run.isolatedNodes ? JSON.parse(run.isolatedNodes) : null,
-      decisionHistory: run.decisionHistory ? JSON.parse(run.decisionHistory) : null,
-      terminalCommands: run.terminalCommands ? JSON.parse(run.terminalCommands) : null,
-      exfiltratedData: run.exfiltratedData ? JSON.parse(run.exfiltratedData) : null,
-      simulationState: run.simulationState ? JSON.parse(run.simulationState) : null,
+      isolatedNodes: safeJsonParse(run.isolatedNodes, null),
+      decisionHistory: safeJsonParse(run.decisionHistory, null),
+      terminalCommands: safeJsonParse(run.terminalCommands, null),
+      exfiltratedData: safeJsonParse(run.exfiltratedData, null),
+      simulationState: safeJsonParse(run.simulationState, null),
     };
   });

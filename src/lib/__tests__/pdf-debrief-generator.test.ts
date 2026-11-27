@@ -189,11 +189,11 @@ describe("pdf-debrief-generator", () => {
     },
   };
 
-  it("should generate a 4-page forensic dossier PDF matching the classic template", async () => {
+  it("should generate a 6-page forensic dossier PDF with AI attack & research pages", async () => {
     const pdf = await generateForensicDossierPDF(mockPayload);
     expect(pdf).toBeDefined();
-    // 4 pages matching classic template (Cover, Topology & Workflow, Incident Log, Decisions & Outcome)
-    expect(pdf.getNumberOfPages()).toBe(4);
+    // 6 pages: Cover, Topology & Workflow, Incident Log, Decisions & Outcome, AI Attack Analysis, Research Literature
+    expect(pdf.getNumberOfPages()).toBe(6);
   });
 
   it("should produce a lightweight PDF under 300 KB (98%+ reduction from 19 MB)", async () => {
@@ -220,6 +220,6 @@ describe("pdf-debrief-generator", () => {
       },
     };
     const pdf = await generateForensicDossierPDF(waterPayload);
-    expect(pdf.getNumberOfPages()).toBe(4);
+    expect(pdf.getNumberOfPages()).toBe(6);
   });
 });

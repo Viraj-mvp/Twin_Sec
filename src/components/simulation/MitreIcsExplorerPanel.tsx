@@ -329,45 +329,50 @@ export const MitreIcsExplorerPanel: React.FC<MitreIcsExplorerPanelProps> = ({
       .catch((err) => console.error("Failed to load MITRE summary:", err));
   }, []);
 
-  // Search/Filter techniques
+  // Search/Filter techniques (debounced for typing to avoid ECONNRESET aborts)
   useEffect(() => {
     let mounted = true;
-    setIsLoading(true);
+    const delayMs = searchQuery ? 250 : 0;
+    const timer = setTimeout(() => {
+      if (!mounted) return;
+      setIsLoading(true);
 
-    searchMitreTechniquesFn({
-      data: {
-        query: searchQuery,
-        tactic: selectedTactic === "ALL" ? undefined : selectedTactic,
-        includeRevoked,
-      },
-    })
-      .then((res) => {
-        if (mounted && res) {
-          setTechniques(res.techniques);
-          setIsLoading(false);
-          // Auto-select first or initial technique
-          if (initialTechniqueId) {
-            const found = res.techniques.find(
-              (t) =>
-                t.externalId.toLowerCase() === initialTechniqueId.toLowerCase() ||
-                t.id === initialTechniqueId,
-            );
-            if (found) setSelectedTechnique(found);
-            else if (res.techniques.length > 0) {
+      searchMitreTechniquesFn({
+        data: {
+          query: searchQuery,
+          tactic: selectedTactic === "ALL" ? undefined : selectedTactic,
+          includeRevoked,
+        },
+      })
+        .then((res) => {
+          if (mounted && res) {
+            setTechniques(res.techniques);
+            setIsLoading(false);
+            // Auto-select first or initial technique
+            if (initialTechniqueId) {
+              const found = res.techniques.find(
+                (t) =>
+                  t.externalId.toLowerCase() === initialTechniqueId.toLowerCase() ||
+                  t.id === initialTechniqueId,
+              );
+              if (found) setSelectedTechnique(found);
+              else if (res.techniques.length > 0) {
+                setSelectedTechnique((prev) => prev || res.techniques[0]);
+              }
+            } else if (res.techniques.length > 0) {
               setSelectedTechnique((prev) => prev || res.techniques[0]);
             }
-          } else if (res.techniques.length > 0) {
-            setSelectedTechnique((prev) => prev || res.techniques[0]);
           }
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to search MITRE techniques:", err);
-        if (mounted) setIsLoading(false);
-      });
+        })
+        .catch((err) => {
+          console.error("Failed to search MITRE techniques:", err);
+          if (mounted) setIsLoading(false);
+        });
+    }, delayMs);
 
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
   }, [searchQuery, selectedTactic, includeRevoked, initialTechniqueId]);
 

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { safeJsonParse } from "../utils";
 import { z } from "zod";
 import { db } from "../db/db";
 import { trainingRuns, auditLogs } from "../db/schema";
@@ -63,7 +64,7 @@ export const exportSIEMLog = createServerFn({ method: "POST" })
           timestamp: l.timestamp,
           eventType: l.eventType,
           severity: l.severity,
-          details: JSON.parse(l.details || "{}"),
+          details: safeJsonParse(l.details, {}),
         })),
       };
     }

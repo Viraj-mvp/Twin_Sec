@@ -45,6 +45,15 @@ if (typeof process !== "undefined" && typeof process.on === "function") {
       return;
     }
   });
+
+  // Filter benign h3/node http client-socket abort (ECONNRESET / abortIncoming) logs
+  const origConsoleError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    if (args.some((arg) => isClientSocketAbort(arg))) {
+      return;
+    }
+    origConsoleError(...args);
+  };
 }
 
 export function consumeLastCapturedError(): unknown {

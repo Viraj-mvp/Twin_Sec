@@ -284,3 +284,245 @@ export const getScenarioWithRedBlueBriefing = createServerFn({ method: "GET" })
       blueMitigations,
     };
   });
+
+export interface DossierAIAnalysisInputData {
+  sector: string;
+  exerciseCode: string;
+  exerciseTitle: string;
+  site: string;
+  adversary: string;
+  protocols: string;
+  outcomeBranch: string;
+  historicalAttackName?: string;
+  historicalAttackSummary?: string;
+  attackVector?: string;
+  physicsMetric?: string;
+  physicsConsequence?: string;
+  researchReferences?: Array<{
+    title: string;
+    authors: string;
+    year: number;
+    publisher: string;
+    keyInsight: string;
+    url?: string;
+  }>;
+}
+
+export interface DossierAIAnalysisResult {
+  generatedByAI: boolean;
+  attackOverview: string;
+  killChainMechanics: Array<{
+    phase: string;
+    mechanism: string;
+    otImpact: string;
+  }>;
+  physicalProcessImpact: string;
+  researchSummary: string;
+  paperHighlights: Array<{
+    title: string;
+    source: string;
+    year: string;
+    keyTakeaway: string;
+    url?: string;
+  }>;
+  defenseRecommendations: string[];
+}
+
+const GenerateDossierAIInput = z.object({
+  sector: z.string(),
+  exerciseCode: z.string(),
+  exerciseTitle: z.string(),
+  site: z.string(),
+  adversary: z.string(),
+  protocols: z.string(),
+  outcomeBranch: z.string(),
+  historicalAttackName: z.string().optional(),
+  historicalAttackSummary: z.string().optional(),
+  attackVector: z.string().optional(),
+  physicsMetric: z.string().optional(),
+  physicsConsequence: z.string().optional(),
+  researchReferences: z
+    .array(
+      z.object({
+        title: z.string(),
+        authors: z.string(),
+        year: z.number(),
+        publisher: z.string(),
+        keyInsight: z.string(),
+        url: z.string().optional(),
+      }),
+    )
+    .optional(),
+});
+
+export const generateDossierAIAnalysis = createServerFn({ method: "POST" })
+  .validator(GenerateDossierAIInput)
+  .handler(async ({ data }): Promise<DossierAIAnalysisResult> => {
+    const token = getSessionCookie();
+    const operator = await getSessionOperator(token);
+    const ipKey = operator?.callsign || "guest";
+
+    const rl = checkRateLimit(`ai_dossier:${ipKey}`, LIMITS.ai_terminal);
+
+    const fallbackPapers = (data.researchReferences || []).slice(0, 3).map((r) => ({
+      title: r.title,
+      source: `${r.authors} · ${r.publisher}`,
+      year: String(r.year),
+      keyTakeaway: r.keyInsight,
+      url: r.url,
+    }));
+
+    const fallback: DossierAIAnalysisResult = {
+      generatedByAI: false,
+      attackOverview:
+        data.historicalAttackSummary ||
+        `${data.exerciseTitle} models an industrial intrusion targeting ${data.site} via ${data.protocols}. The adversary (${data.adversary}) abuses trusted control-plane channels to manipulate field actuators and evade operator visibility.`,
+      killChainMechanics: [
+        {
+          phase: "INGRESS & PIVOT",
+          mechanism: `Initial foothold established on engineering/SCADA perimeter; lateral movement toward ${data.protocols} master stations.`,
+          otImpact:
+            "Unauthorized telemetry polling and session hijacking on Level 2/3 supervisory bus.",
+        },
+        {
+          phase: "PROTOCOL EXPLOITATION",
+          mechanism:
+            data.attackVector ||
+            `Crafted ${data.protocols} write/command frames bypass stateless OT firewalls lacking deep packet inspection.`,
+          otImpact:
+            "Direct setpoint/relay manipulation at PLC/RTU level without HMI operator confirmation.",
+        },
+        {
+          phase: "PHYSICAL EXCURSION",
+          mechanism:
+            data.physicsConsequence ||
+            `Process excursion across ${data.physicsMetric || "primary physical safety thresholds"}.`,
+          otImpact: `Simulation resolved on branch ${data.outcomeBranch} with measurable cyber-physical stress.`,
+        },
+      ],
+      physicalProcessImpact:
+        data.physicsConsequence ||
+        `Manipulation of ${data.physicsMetric || "field instrumentation"} drives physical process variables outside nominal operating envelopes, risking equipment damage or service disruption if unisolated.`,
+      researchSummary:
+        fallbackPapers.length > 0
+          ? `Peer-reviewed ICS security literature and incident advisories document this exact class of ${data.sector} attack vector, highlighting protocol authentication gaps and Purdue-boundary lateral movement.`
+          : `ICS security research across ${data.sector} testbeds emphasizes physics-aware anomaly detection and strict Level 1-to-Level 3 command allowlisting to counter ${data.protocols} abuse.`,
+      paperHighlights:
+        fallbackPapers.length > 0
+          ? fallbackPapers
+          : [
+              {
+                title: `MITRE ATT&CK for ICS & CISA ${data.sector.toUpperCase()} Security Advisories`,
+                source: "CISA / MITRE ICS Knowledge Base",
+                year: "2024",
+                keyTakeaway: `Documents adversary abuse of ${data.protocols} native functions (T0855/T0836) and recommends unidirectional gateways plus out-of-band safety interlocks.`,
+              },
+            ],
+      defenseRecommendations: [
+        `Enforce deep-packet inspection (DPI) and strict command allowlisting for ${data.protocols} traffic across Purdue Level 2/3 boundaries.`,
+        "Deploy independent hardware safety interlocks (SIS) isolated from the supervisory SCADA network to cap physical excursions.",
+        "Enable continuous physics-based anomaly detection comparing PLC readbacks against expected physical process dynamics.",
+      ],
+    };
+
+    if (!rl.allowed) {
+      return fallback;
+    }
+
+    try {
+      const refsContext =
+        data.researchReferences && data.researchReferences.length > 0
+          ? data.researchReferences
+              .slice(0, 3)
+              .map(
+                (r) => `- "${r.title}" (${r.authors}, ${r.year}, ${r.publisher}): ${r.keyInsight}`,
+              )
+              .join("\n")
+          : "No pre-linked local paper records; cite well-established public ICS/OT security research or CISA advisories if applicable.";
+
+      const raw = await callAI("debrief_scorecard", async ({ provider, model }) => {
+        const res = await generateText({
+          model: provider(model),
+          prompt: `You are an industrial cybersecurity & OT incident forensics researcher writing two concise technical pages for an executive Incident Response PDF Dossier.
+
+Context:
+- Sector: ${sanitizePromptInput(data.sector)}
+- Exercise: ${sanitizePromptInput(data.exerciseCode)} - ${sanitizePromptInput(data.exerciseTitle)}
+- Site: ${sanitizePromptInput(data.site)}
+- Adversary: ${sanitizePromptInput(data.adversary)}
+- Exploited Protocols: ${sanitizePromptInput(data.protocols)}
+- Outcome Branch: ${sanitizePromptInput(data.outcomeBranch)}
+- Historical Precedent: ${sanitizePromptInput(data.historicalAttackName || "N/A")}
+- Precedent Summary: ${sanitizePromptInput(data.historicalAttackSummary || "N/A")}
+- Attack Vector: ${sanitizePromptInput(data.attackVector || "N/A")}
+- Physics Metric / Consequence: ${sanitizePromptInput(data.physicsMetric || "N/A")} / ${sanitizePromptInput(data.physicsConsequence || "N/A")}
+- Known Research References:
+${refsContext}
+
+Return STRICT JSON (no markdown fences) matching this exact shape:
+{
+  "attackOverview": "2-3 sentences explaining the attack mechanics, protocol abuse, and adversary tradecraft.",
+  "killChainMechanics": [
+    { "phase": "SHORT PHASE NAME", "mechanism": "1-2 sentences on technical mechanism", "otImpact": "1 sentence on OT/PLC impact" }
+  ],
+  "physicalProcessImpact": "2 sentences on cyber-physical effects and engineering consequences.",
+  "researchSummary": "2-3 sentences synthesizing the research papers, incident reports, or CISA advisories on this attack class.",
+  "paperHighlights": [
+    { "title": "Paper or Advisory Title", "source": "Authors / Publisher", "year": "YYYY", "keyTakeaway": "1-2 sentence technical takeaway" }
+  ],
+  "defenseRecommendations": ["3 concise, actionable OT/ICS engineering controls"]
+}
+Keep killChainMechanics to 3 items and paperHighlights to 2-3 items. Keep each string concise so it fits cleanly in a PDF dossier.`,
+        });
+        return res.text;
+      });
+
+      const cleaned = raw
+        .replace(/```json\s*/gi, "")
+        .replace(/```/g, "")
+        .trim();
+      const parsed = JSON.parse(cleaned) as Partial<DossierAIAnalysisResult>;
+
+      if (
+        typeof parsed.attackOverview === "string" &&
+        Array.isArray(parsed.killChainMechanics) &&
+        parsed.killChainMechanics.length > 0
+      ) {
+        return {
+          generatedByAI: true,
+          attackOverview: scrubContent(parsed.attackOverview),
+          killChainMechanics: parsed.killChainMechanics.slice(0, 3).map((k) => ({
+            phase: scrubContent(String(k.phase || "STAGE")),
+            mechanism: scrubContent(String(k.mechanism || "")),
+            otImpact: scrubContent(String(k.otImpact || "")),
+          })),
+          physicalProcessImpact: scrubContent(
+            parsed.physicalProcessImpact || fallback.physicalProcessImpact,
+          ),
+          researchSummary: scrubContent(parsed.researchSummary || fallback.researchSummary),
+          paperHighlights:
+            Array.isArray(parsed.paperHighlights) && parsed.paperHighlights.length > 0
+              ? parsed.paperHighlights.slice(0, 3).map((p, idx) => ({
+                  title: scrubContent(
+                    String(p.title || fallbackPapers[idx]?.title || "ICS Advisory"),
+                  ),
+                  source: scrubContent(
+                    String(p.source || fallbackPapers[idx]?.source || "Research"),
+                  ),
+                  year: scrubContent(String(p.year || fallbackPapers[idx]?.year || "2024")),
+                  keyTakeaway: scrubContent(String(p.keyTakeaway || "")),
+                  url: fallbackPapers[idx]?.url,
+                }))
+              : fallback.paperHighlights,
+          defenseRecommendations:
+            Array.isArray(parsed.defenseRecommendations) && parsed.defenseRecommendations.length > 0
+              ? parsed.defenseRecommendations.slice(0, 4).map((r) => scrubContent(String(r)))
+              : fallback.defenseRecommendations,
+        };
+      }
+    } catch {
+      // Fall back to deterministic attack & literature synthesis
+    }
+
+    return fallback;
+  });

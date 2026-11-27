@@ -16,6 +16,27 @@ import type { Node, Edge, Event, Decision, Exercise, SectorId, ChoiceId } from "
 import type { BlastRadiusResult } from "@/lib/simulation/blast-radius";
 import type { HistoricalAttack } from "@/data/historical-attacks";
 import type { OperatorSession } from "@/lib/auth-store";
+import { CASE_FILES } from "@/data/case-files";
+
+export interface DossierAIAnalysis {
+  generatedByAI: boolean;
+  attackOverview: string;
+  killChainMechanics: Array<{
+    phase: string;
+    mechanism: string;
+    otImpact: string;
+  }>;
+  physicalProcessImpact: string;
+  researchSummary: string;
+  paperHighlights: Array<{
+    title: string;
+    source: string;
+    year: string;
+    keyTakeaway: string;
+    url?: string;
+  }>;
+  defenseRecommendations: string[];
+}
 
 export interface DossierExportPayload {
   exercise: Exercise;
@@ -47,6 +68,7 @@ export interface DossierExportPayload {
   terminalLogs: string[];
   blastRadius?: BlastRadiusResult | null;
   historicalAttack?: HistoricalAttack | null;
+  aiAnalysis?: DossierAIAnalysis | null;
 }
 
 // Clean Dossier Color Palette
@@ -146,7 +168,7 @@ function drawChrome(pdf: jsPDF, pageLabel: string, payload: DossierExportPayload
     pdf.setFont("courier", "bold");
     pdf.setFontSize(7.5);
     pdf.setTextColor(255, 191, 46); // Acid Amber
-    pdf.text("[GUEST AUDIT TRIAL · SAMPLE EXPORT 1/1 · REGISTER TO CERTIFY]", W / 2, 44, {
+    pdf.text("[GUEST AUDIT TRIAL · SAMPLE EXPORT (2 MAX) · REGISTER TO CERTIFY]", W / 2, 44, {
       align: "center",
     });
   }
@@ -184,18 +206,22 @@ function renderPage1(pdf: jsPDF, payload: DossierExportPayload) {
   const H = pdf.internal.pageSize.getHeight();
   const M = 36;
 
-  drawChrome(pdf, "P. 01 / 04 · COVER", payload);
+  drawChrome(pdf, "P. 01 / 06 · COVER", payload);
 
-  // Large Classic Typography
+  // Large Classic Typography with dynamic wrapping
   pdf.setTextColor(PALETTE.fg);
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(54);
-  pdf.text("EXERCISE", M, 136);
-  pdf.text(`${payload.exercise.title}.`, M, 194);
+  pdf.setFontSize(46);
+  pdf.text("EXERCISE", M, 128);
+  const titleFontSize = payload.exercise.title.length > 26 ? 32 : 42;
+  pdf.setFontSize(titleFontSize);
+  const titleLines = pdf.splitTextToSize(`${payload.exercise.title}.`, W - M * 2);
+  pdf.text(titleLines, M, 174);
+  let y = 174 + titleLines.length * (titleFontSize * 1.15) + 12;
 
   // Narrative Lede in Times Italic
   pdf.setFont("times", "italic");
-  pdf.setFontSize(13.5);
+  pdf.setFontSize(13);
   pdf.setTextColor(220, 220, 210);
   const narrative =
     payload.outcome.narrative ||
@@ -204,9 +230,10 @@ function renderPage1(pdf: jsPDF, payload: DossierExportPayload) {
     `${payload.exercise.site}. A ${Math.round(payload.totalTime)}-second incident, captured at frame T+${fmtTime(payload.totalTime)}. Branch ${payload.outcome.branch}. ${narrative}`,
     W - M * 2,
   );
-  pdf.text(cover, M, 236);
+  pdf.text(cover, M, y);
+  y += cover.length * 17 + 20;
 
-  // Classic 2-Column Stats Table
+  // Classic 2-Column Stats Table (dynamic y so cover paragraph never overlaps)
   pdf.setFont("courier", "normal");
   pdf.setFontSize(9);
   pdf.setTextColor(PALETTE.fg);
@@ -222,31 +249,36 @@ function renderPage1(pdf: jsPDF, payload: DossierExportPayload) {
     ["DECISIONS", `${Object.keys(payload.choices).length}/${payload.decisions.length}`],
   ];
 
+  const statsStartY = Math.max(y, 330);
   stats.forEach(([k, v], i) => {
     const x = M + (i % 2) * (W / 2 - M);
-    const y = 340 + Math.floor(i / 2) * 26;
+    const rowY = statsStartY + Math.floor(i / 2) * 28;
     pdf.setTextColor(140, 140, 140);
-    pdf.text(k, x, y);
+    pdf.setFontSize(8.5);
+    pdf.text(k, x, rowY);
     pdf.setTextColor(PALETTE.fg);
-    pdf.setFontSize(13);
-    pdf.text(v, x + 120, y);
+    pdf.setFontSize(11.5);
+    const valLines = pdf.splitTextToSize(String(v), W / 2 - M - 116);
+    pdf.text(valLines[0] || "", x + 110, rowY);
     pdf.setFontSize(9);
   });
 
-  // Enriched Operational Context Box
-  const contextY = 460;
+  // Enriched Operational Context Box (dynamic y below stats)
+  let contextY = statsStartY + Math.ceil(stats.length / 2) * 28 + 16;
   pdf.setDrawColor(50, 50, 56);
   pdf.setLineWidth(0.5);
   pdf.line(M, contextY, W - M, contextY);
+  contextY += 18;
 
   const gradeInfo = calculateOperatorGrade(payload);
 
   pdf.setFont("courier", "bold");
   pdf.setFontSize(8);
   pdf.setTextColor(PALETTE.accent);
-  pdf.text(`DEFENSE CONTAINMENT RATING: [GRADE ${gradeInfo.grade}]`, M, contextY + 18);
+  pdf.text(`DEFENSE CONTAINMENT RATING: [GRADE ${gradeInfo.grade}]`, M, contextY);
   pdf.setTextColor(PALETTE.fg);
-  pdf.text(gradeInfo.title, M + 180, contextY + 18);
+  pdf.text(gradeInfo.title, M + 185, contextY);
+  contextY += 20;
 
   const metaRows: [string, string][] = [
     ["FACILITY SECTOR", `${payload.sector.toUpperCase()} // ${payload.exercise.site}`],
@@ -261,15 +293,17 @@ function renderPage1(pdf: jsPDF, payload: DossierExportPayload) {
     ],
   ];
 
-  metaRows.forEach(([k, v], i) => {
-    const y = contextY + 38 + i * 18;
+  metaRows.forEach(([k, v]) => {
+    if (contextY > H - 64) return;
     pdf.setFont("courier", "normal");
     pdf.setFontSize(8);
     pdf.setTextColor(140, 140, 140);
-    pdf.text(k, M, y);
+    pdf.text(k, M, contextY);
     pdf.setTextColor(PALETTE.fg);
     pdf.setFont("courier", "bold");
-    pdf.text(v, M + 140, y);
+    const vLines = pdf.splitTextToSize(v, W - M * 2 - 140);
+    pdf.text(vLines, M + 140, contextY);
+    contextY += Math.max(1, vLines.length) * 12 + 7;
   });
 
   // Bottom Notice
@@ -288,9 +322,10 @@ function renderPage1(pdf: jsPDF, payload: DossierExportPayload) {
  */
 function renderPage2(pdf: jsPDF, payload: DossierExportPayload) {
   const W = pdf.internal.pageSize.getWidth();
+  const H = pdf.internal.pageSize.getHeight();
   const M = 36;
 
-  drawChrome(pdf, "P. 02 / 04 · TOPOLOGY & WORKFLOW", payload);
+  drawChrome(pdf, "P. 02 / 06 · TOPOLOGY & WORKFLOW", payload);
 
   // Section Title
   pdf.setTextColor(PALETTE.fg);
@@ -466,10 +501,16 @@ function renderPage2(pdf: jsPDF, payload: DossierExportPayload) {
 
   let curWfY = wfY + 26;
   phases.forEach((p) => {
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(7);
+    const splitDesc: string[] = pdf.splitTextToSize(p.desc, W - 2 * M - 76).slice(0, 3);
+    const cardH = Math.max(34, 22 + splitDesc.length * 10);
+    if (curWfY + cardH > H - 46) return;
+
     pdf.setFillColor(PALETTE.card);
     pdf.setDrawColor(p.active ? 60 : 40, p.active ? 70 : 40, p.active ? 80 : 40);
     pdf.setLineWidth(0.5);
-    pdf.rect(M, curWfY, W - 2 * M, 34, "FD");
+    pdf.rect(M, curWfY, W - 2 * M, cardH, "FD");
 
     // Phase Number Badge
     pdf.setFont("courier", "bold");
@@ -488,14 +529,15 @@ function renderPage2(pdf: jsPDF, payload: DossierExportPayload) {
     pdf.setTextColor(PALETTE.amber);
     pdf.text(`// ${p.ttp}`, W - M - 8, curWfY + 14, { align: "right" });
 
-    // Description
+    // Description (all wrapped lines cleanly rendered)
     pdf.setFont("courier", "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(180, 180, 185);
-    const splitDesc = pdf.splitTextToSize(p.desc, W - 2 * M - 76);
-    pdf.text(splitDesc[0] || "", M + 68, curWfY + 24);
+    splitDesc.forEach((line, idx) => {
+      pdf.text(line, M + 68, curWfY + 25 + idx * 10);
+    });
 
-    curWfY += 40;
+    curWfY += cardH + 6;
   });
 }
 
@@ -507,7 +549,7 @@ function renderPage3(pdf: jsPDF, payload: DossierExportPayload) {
   const H = pdf.internal.pageSize.getHeight();
   const M = 36;
 
-  drawChrome(pdf, "P. 03 / 04 · INCIDENT LOG", payload);
+  drawChrome(pdf, "P. 03 / 06 · INCIDENT LOG", payload);
 
   pdf.setTextColor(PALETTE.fg);
   pdf.setFont("helvetica", "bold");
@@ -552,23 +594,27 @@ function renderPage3(pdf: jsPDF, payload: DossierExportPayload) {
       pdf.text(`[${e.mitreId}]`, M + 220, y);
     }
 
-    // Title in Times Italic (from original template)
+    // Title in Times Italic (dynamic y so multi-line titles never overlap descriptions)
     pdf.setFont("times", reached ? "italic" : "normal");
     pdf.setFontSize(10);
     pdf.setTextColor(reached ? PALETTE.fg : PALETTE.muted);
-    const lines = pdf.splitTextToSize(e.title, colW - 60);
-    pdf.text(lines, M, y + 13);
+    const lines: string[] = pdf.splitTextToSize(e.title, colW - 60);
+    const titleY = y + 13;
+    pdf.text(lines, M, titleY);
+    const afterTitleY = titleY + lines.length * 12.5;
 
     // Context or Description
     if (e.desc && reached) {
       pdf.setFont("courier", "normal");
       pdf.setFontSize(7.5);
       pdf.setTextColor(160, 160, 165);
-      const descLines = pdf.splitTextToSize(e.desc, colW - 60);
-      pdf.text(descLines[0] || "", M, y + 26);
-      y += 13 + lines.length * 10 + 16;
+      const descLines: string[] = pdf.splitTextToSize(e.desc, colW - 60).slice(0, 3);
+      descLines.forEach((dLine, idx) => {
+        pdf.text(dLine, M, afterTitleY + 2 + idx * 10);
+      });
+      y = afterTitleY + 2 + descLines.length * 10 + 12;
     } else {
-      y += 13 + lines.length * 10 + 8;
+      y = afterTitleY + 9;
     }
   });
 
@@ -603,13 +649,14 @@ function renderPage3(pdf: jsPDF, payload: DossierExportPayload) {
  */
 function renderPage4(pdf: jsPDF, payload: DossierExportPayload) {
   const W = pdf.internal.pageSize.getWidth();
+  const H = pdf.internal.pageSize.getHeight();
   const M = 36;
 
-  drawChrome(pdf, "P. 04 / 04 · DECISIONS & OUTCOME", payload);
+  drawChrome(pdf, "P. 04 / 06 · DECISIONS & OUTCOME", payload);
 
-  // Background ink container (from original template)
+  // Background ink container extending cleanly down to footer chrome
   pdf.setFillColor(PALETTE.ink);
-  pdf.rect(0, 56, W, 700, "F");
+  pdf.rect(0, 56, W, H - 92, "F");
 
   pdf.setTextColor(PALETTE.fg);
   pdf.setFont("helvetica", "bold");
@@ -618,6 +665,7 @@ function renderPage4(pdf: jsPDF, payload: DossierExportPayload) {
 
   let dy = 124;
   payload.decisions.forEach((d) => {
+    if (dy > H - 240) return;
     const c = payload.choices[d.id];
     const opt = c ? d.options.find((o) => o.id === c) : null;
 
@@ -630,97 +678,406 @@ function renderPage4(pdf: jsPDF, payload: DossierExportPayload) {
     pdf.text(c ? `[${c}] ${opt?.label || ""}` : "NOT TAKEN", W - M, dy, { align: "right" });
 
     pdf.setFont("times", "italic");
-    pdf.setFontSize(12);
+    pdf.setFontSize(11.5);
     pdf.setTextColor(PALETTE.fg);
-    const q = pdf.splitTextToSize(d.question, W - M * 2);
+    const q: string[] = pdf.splitTextToSize(d.question, W - M * 2);
     pdf.text(q, M, dy + 15);
-    dy += 15 + q.length * 13 + 4;
+    dy += 15 + q.length * 14.5 + 4;
 
     if (opt) {
       pdf.setFont("courier", "normal");
       pdf.setFontSize(8.5);
       pdf.setTextColor(200, 200, 200);
-      const cn = pdf.splitTextToSize(`→ ${opt.consequence}`, W - M * 2);
+      const cn: string[] = pdf.splitTextToSize(`→ ${opt.consequence}`, W - M * 2);
       pdf.text(cn, M, dy);
-      dy += cn.length * 11 + 14;
+      dy += cn.length * 11.5 + 14;
     } else {
-      dy += 16;
+      dy += 14;
     }
   });
 
   // Empirical Ground-Truth Datasets & Engineering Facts
-  dy = Math.max(dy, 350);
-  pdf.setDrawColor(60, 60, 70);
-  pdf.setLineWidth(0.5);
-  pdf.line(M, dy, W - M, dy);
-  dy += 18;
+  dy = Math.max(dy + 6, 330);
+  if (dy < H - 170) {
+    pdf.setDrawColor(60, 60, 70);
+    pdf.setLineWidth(0.5);
+    pdf.line(M, dy, W - M, dy);
+    dy += 18;
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(PALETTE.fg);
-  pdf.text("EMPIRICAL GROUND-TRUTH DATASET BENCHMARKS", M, dy);
-  dy += 16;
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(11.5);
+    pdf.setTextColor(PALETTE.fg);
+    pdf.text("EMPIRICAL GROUND-TRUTH DATASET BENCHMARKS", M, dy);
+    dy += 16;
 
-  const datasetFacts = [
-    {
-      source: "HAICon 23.05 ICS Testbed Telemetry",
-      fact: "Continuous evaluation across 87 physical instrumentation sensors: detected multi-variable sensor drift and phase anomalies with 0 false alarms.",
-    },
-    {
-      source: "OTCAD Historical ICS Incident Benchmark",
-      fact: `Historic analog incident (${payload.historicalAttack?.name || "Industroyer / CRASHOVERRIDE"}): Operator response contained propagation within target parameters.`,
-    },
-    {
-      source: "MITRE ATT&CK for ICS Telemetry",
-      fact: "TTPs observed: T0855 (Unauthorized Command Message), T0812 (Default Credentials), T0836 (Modify Parameter). D3FEND Countermeasure: D3-EIA (Execution Isolation).",
-    },
-  ];
+    const datasetFacts = [
+      {
+        source: "HAICon 23.05 ICS Testbed Telemetry",
+        fact: "Continuous evaluation across 87 physical instrumentation sensors: detected multi-variable sensor drift and phase anomalies.",
+      },
+      {
+        source: "OTCAD Historical ICS Incident Benchmark",
+        fact: `Historic analog incident (${payload.historicalAttack?.name || "Industroyer / CRASHOVERRIDE"}): Operator response evaluated against physical cascade limits.`,
+      },
+      {
+        source: "MITRE ATT&CK for ICS Telemetry",
+        fact: "TTPs observed: T0855 (Unauthorized Command Message), T0812 (Default Credentials), T0836 (Modify Parameter). Countermeasure: D3-EIA (Execution Isolation).",
+      },
+    ];
 
-  datasetFacts.forEach((df) => {
-    pdf.setFont("courier", "bold");
-    pdf.setFontSize(7.5);
-    pdf.setTextColor(PALETTE.accent);
-    pdf.text(`[${df.source}]`, M, dy);
+    datasetFacts.forEach((df) => {
+      if (dy > H - 135) return;
+      pdf.setFont("courier", "bold");
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(PALETTE.accent);
+      pdf.text(`[${df.source}]`, M, dy);
 
-    pdf.setFont("courier", "normal");
-    pdf.setFontSize(7);
-    pdf.setTextColor(190, 190, 195);
-    const splitFact = pdf.splitTextToSize(df.fact, W - 2 * M);
-    pdf.text(splitFact, M, dy + 10);
-    dy += 10 + splitFact.length * 9 + 4;
-  });
+      pdf.setFont("courier", "normal");
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(190, 190, 195);
+      const splitFact: string[] = pdf.splitTextToSize(df.fact, W - 2 * M);
+      pdf.text(splitFact, M, dy + 11);
+      dy += 11 + splitFact.length * 10 + 7;
+    });
+  }
 
-  // Big Outcome Banner (Exact from original template)
-  dy = Math.max(dy + 10, 560);
+  // Big Outcome Banner (clamped safely above H - 36 footer)
+  const bannerY = Math.min(Math.max(dy + 10, 560), H - 126);
   pdf.setDrawColor(80);
-  pdf.line(M, dy, W - M, dy);
-  dy += 34;
+  pdf.line(M, bannerY, W - M, bannerY);
 
+  const impactTitle =
+    payload.outcome.mw === 0 ? "ZERO IMPACT" : `${payload.outcome.impactFormatted}`;
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(44);
+  pdf.setFontSize(impactTitle.length > 18 ? 30 : 40);
   pdf.setTextColor(PALETTE.fg);
-  pdf.text(
-    payload.outcome.mw === 0 ? "ZERO IMPACT" : `${payload.outcome.impactFormatted}`,
-    M,
-    dy + 24,
-  );
+  pdf.text(impactTitle, M, bannerY + 42);
 
   pdf.setTextColor(PALETTE.accent);
-  pdf.setFontSize(18);
-  pdf.text(payload.outcome.duration, M, dy + 50);
+  pdf.setFontSize(17);
+  pdf.text(payload.outcome.duration, M, bannerY + 66);
 
   pdf.setTextColor(160, 160, 160);
   pdf.setFont("courier", "normal");
-  pdf.setFontSize(9);
+  pdf.setFontSize(8.5);
   pdf.text(
     `${payload.outcome.alarms} · MTTD ${payload.outcome.mttd} · MTTR ${payload.outcome.mttr} · ${payload.outcome.cost}`,
     M,
-    dy + 70,
+    bannerY + 84,
   );
 }
 
 /**
- * Main Export Function: Generates and returns the authentic 4-page forensic dossier PDF
+ * Deterministic attack & research fallback when AI keys/network are unavailable
+ */
+function buildFallbackDossierAIAnalysis(payload: DossierExportPayload): DossierAIAnalysis {
+  const matchedCase = CASE_FILES.find(
+    (cf) =>
+      cf.scenarioId === payload.sector ||
+      cf.id.toLowerCase() === (payload.historicalAttack?.id || "").toLowerCase() ||
+      cf.sector.toLowerCase().includes(payload.sector.toLowerCase()),
+  );
+
+  const refs = (matchedCase?.researchReferences || []).slice(0, 3);
+  const protocols = payload.exercise.protocols || "Modbus TCP / IEC 60870-5-104 / DNP3";
+  const attackName = payload.historicalAttack?.name || payload.exercise.title;
+
+  return {
+    generatedByAI: false,
+    attackOverview:
+      payload.historicalAttack?.summary ||
+      `${attackName} targets ${payload.exercise.site} by abusing trusted ${protocols} industrial control channels to alter field actuator states while masking anomalous telemetry from operators.`,
+    killChainMechanics: [
+      {
+        phase: "INITIAL ACCESS & PIVOT",
+        mechanism: `Adversary (${payload.exercise.adversary}) establishes foothold on IT/OT bridge and pivots toward SCADA/HMI hosts.`,
+        otImpact: `Unauthorized session discovery across ${protocols} control endpoints.`,
+      },
+      {
+        phase: "CONTROL-PLANE ABUSE",
+        mechanism:
+          payload.historicalAttack?.attackVector ||
+          `Direct injection of unauthenticated ${protocols} setpoint and coil write frames to field controllers.`,
+        otImpact: "PLC/RTU logic state altered without local engineering workstation confirmation.",
+      },
+      {
+        phase: "CYBER-PHYSICAL IMPACT",
+        mechanism:
+          payload.historicalAttack?.physicsImpact?.consequence ||
+          `Process drift across ${payload.outcome.impactLabel} culminating on branch ${payload.outcome.branch}.`,
+        otImpact: `Measured impact: ${payload.outcome.impactFormatted} (${payload.outcome.cost}).`,
+      },
+    ],
+    physicalProcessImpact:
+      payload.historicalAttack?.physicsImpact?.consequence ||
+      `Sustained manipulation of ${payload.historicalAttack?.physicsImpact?.metric || "critical physical process setpoints"} forces field equipment outside safe operating envelopes unless isolated at the Purdue L2/L3 boundary.`,
+    researchSummary:
+      refs.length > 0
+        ? `Published incident analyses and academic papers on ${matchedCase?.title || attackName} document how stateless industrial protocols and flat OT networks enable rapid lateral movement to safety-critical PLCs.`
+        : `ICS cybersecurity literature highlights physics-based anomaly detection and strict protocol command allowlisting as essential mitigations against ${protocols} sabotage.`,
+    paperHighlights:
+      refs.length > 0
+        ? refs.map((r) => ({
+            title: r.title,
+            source: `${r.authors} · ${r.publisher}`,
+            year: String(r.year),
+            keyTakeaway: r.keyInsight,
+            url: r.url,
+          }))
+        : [
+            {
+              title: `MITRE ATT&CK for ICS & CISA ${payload.sector.toUpperCase()} Threat Guidance`,
+              source: "MITRE / CISA ICS Advisories",
+              year: "2024",
+              keyTakeaway: `Details adversary TTPs targeting ${protocols} and prescribes unidirectional gateways and out-of-band Safety Instrumented Systems (SIS).`,
+            },
+          ],
+    defenseRecommendations: matchedCase?.whatCouldHaveStoppedIt?.slice(0, 3) || [
+      `Enforce deep-packet inspection and command allowlisting for ${protocols} across Level 2/3 boundaries.`,
+      "Maintain independent hardware Safety Instrumented Systems (SIS) air-gapped from SCADA write paths.",
+      "Monitor physical sensor residuals against digital-twin baselines to detect spoofed HMI readbacks.",
+    ],
+  };
+}
+
+/**
+ * PAGE 5: AI Attack Architecture & Cyber-Physical Mechanics
+ */
+function renderPage5(pdf: jsPDF, payload: DossierExportPayload, analysis: DossierAIAnalysis) {
+  const W = pdf.internal.pageSize.getWidth();
+  const H = pdf.internal.pageSize.getHeight();
+  const M = 36;
+
+  drawChrome(pdf, "P. 05 / 06 · AI ATTACK ANALYSIS", payload);
+
+  pdf.setTextColor(PALETTE.fg);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(22);
+  pdf.text("ATTACK ARCHITECTURE & MECHANICS", M, 94);
+
+  pdf.setFont("courier", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(analysis.generatedByAI ? PALETTE.accent : PALETTE.amber);
+  pdf.text(
+    analysis.generatedByAI
+      ? "[AI-SYNTHESIZED FORENSIC BRIEF · GROUNDED IN TELEMETRY]"
+      : "[OFFLINE DETERMINISTIC FORENSIC BRIEF · GROUNDED IN OTCAD & CASE FILES]",
+    M,
+    110,
+  );
+
+  let y = 132;
+
+  // Overview Section
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10);
+  pdf.setTextColor(PALETTE.accent);
+  pdf.text("01 // ADVERSARY TRADECRAFT & TECHNICAL OVERVIEW", M, y);
+  y += 14;
+
+  pdf.setFont("times", "normal");
+  pdf.setFontSize(11);
+  pdf.setTextColor(225, 225, 220);
+  const overviewLines: string[] = pdf.splitTextToSize(analysis.attackOverview, W - M * 2);
+  pdf.text(overviewLines, M, y);
+  y += overviewLines.length * 14.5 + 16;
+
+  // Kill-Chain Mechanics Cards
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10);
+  pdf.setTextColor(PALETTE.accent);
+  pdf.text("02 // ICS KILL-CHAIN & PROTOCOL EXPLOITATION STAGES", M, y);
+  y += 14;
+
+  analysis.killChainMechanics.forEach((stage, idx) => {
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(8);
+    const mechLines: string[] = pdf.splitTextToSize(stage.mechanism, W - M * 2 - 20);
+    const impactLines: string[] = pdf.splitTextToSize(
+      `OT IMPACT: ${stage.otImpact}`,
+      W - M * 2 - 20,
+    );
+    const cardH = 26 + mechLines.length * 10.5 + impactLines.length * 10.5 + 8;
+    if (y + cardH > H - 140) return;
+
+    pdf.setFillColor(PALETTE.card);
+    pdf.setDrawColor(60, 60, 68);
+    pdf.setLineWidth(0.5);
+    pdf.rect(M, y, W - M * 2, cardH, "FD");
+
+    pdf.setFont("courier", "bold");
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(PALETTE.amber);
+    pdf.text(`STAGE 0${idx + 1} · ${stage.phase.toUpperCase()}`, M + 10, y + 15);
+
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(PALETTE.fg);
+    mechLines.forEach((line, i) => {
+      pdf.text(line, M + 10, y + 29 + i * 10.5);
+    });
+
+    const impStartY = y + 29 + mechLines.length * 10.5 + 4;
+    pdf.setTextColor(PALETTE.accent);
+    impactLines.forEach((line, i) => {
+      pdf.text(line, M + 10, impStartY + i * 10.5);
+    });
+
+    y += cardH + 10;
+  });
+
+  // Cyber-Physical Consequences
+  if (y < H - 110) {
+    y += 6;
+    pdf.setDrawColor(50, 50, 56);
+    pdf.line(M, y, W - M, y);
+    y += 16;
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.setTextColor(PALETTE.danger);
+    pdf.text("03 // CYBER-PHYSICAL & PROCESS SAFETY IMPACT", M, y);
+    y += 14;
+
+    pdf.setFont("times", "italic");
+    pdf.setFontSize(11);
+    pdf.setTextColor(225, 225, 220);
+    const physLines: string[] = pdf.splitTextToSize(analysis.physicalProcessImpact, W - M * 2);
+    pdf.text(physLines, M, y);
+  }
+}
+
+/**
+ * PAGE 6: Research Paper Literature & Defense Engineering
+ */
+function renderPage6(pdf: jsPDF, payload: DossierExportPayload, analysis: DossierAIAnalysis) {
+  const W = pdf.internal.pageSize.getWidth();
+  const H = pdf.internal.pageSize.getHeight();
+  const M = 36;
+
+  drawChrome(pdf, "P. 06 / 06 · RESEARCH & COUNTERMEASURES", payload);
+
+  pdf.setTextColor(PALETTE.fg);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(22);
+  pdf.text("RESEARCH LITERATURE & DEFENSES", M, 94);
+
+  pdf.setFont("courier", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(150, 150, 156);
+  pdf.text(
+    `AI-curated threat intelligence & academic/advisory references for ${payload.sector.toUpperCase()} ICS`,
+    M,
+    110,
+  );
+
+  let y = 132;
+
+  // Research Synthesis
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10);
+  pdf.setTextColor(PALETTE.accent);
+  pdf.text("01 // LITERATURE SYNTHESIS", M, y);
+  y += 14;
+
+  pdf.setFont("times", "normal");
+  pdf.setFontSize(11);
+  pdf.setTextColor(225, 225, 220);
+  const resLines: string[] = pdf.splitTextToSize(analysis.researchSummary, W - M * 2);
+  pdf.text(resLines, M, y);
+  y += resLines.length * 14.5 + 16;
+
+  // Cited Research Papers & Advisories
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10);
+  pdf.setTextColor(PALETTE.accent);
+  pdf.text("02 // REFERENCED PAPERS, REPORTS & ADVISORIES", M, y);
+  y += 14;
+
+  analysis.paperHighlights.forEach((paper, idx) => {
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(9.5);
+    const pTitleLines: string[] = pdf.splitTextToSize(
+      `[${idx + 1}] ${paper.title} (${paper.year})`,
+      W - M * 2 - 20,
+    );
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(8);
+    const takeLines: string[] = pdf.splitTextToSize(paper.keyTakeaway, W - M * 2 - 20);
+    const urlLines: string[] = paper.url
+      ? pdf.splitTextToSize(`REF: ${paper.url}`, W - M * 2 - 20).slice(0, 1)
+      : [];
+
+    const boxH =
+      14 +
+      pTitleLines.length * 12 +
+      13 +
+      takeLines.length * 10.5 +
+      (urlLines.length > 0 ? 12 : 0) +
+      8;
+    if (y + boxH > H - 150) return;
+
+    pdf.setFillColor(PALETTE.card);
+    pdf.setDrawColor(60, 60, 68);
+    pdf.rect(M, y, W - M * 2, boxH, "FD");
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(PALETTE.fg);
+    pTitleLines.forEach((line, i) => {
+      pdf.text(line, M + 10, y + 15 + i * 12);
+    });
+
+    const srcY = y + 15 + pTitleLines.length * 12 + 2;
+    pdf.setFont("courier", "bold");
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(PALETTE.amber);
+    pdf.text(paper.source, M + 10, srcY);
+
+    const tkY = srcY + 12;
+    pdf.setFont("courier", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(200, 200, 205);
+    takeLines.forEach((line, i) => {
+      pdf.text(line, M + 10, tkY + i * 10.5);
+    });
+
+    if (urlLines.length > 0) {
+      pdf.setFontSize(7);
+      pdf.setTextColor(130, 130, 140);
+      pdf.text(urlLines[0], M + 10, tkY + takeLines.length * 10.5 + 3);
+    }
+
+    y += boxH + 10;
+  });
+
+  // Engineering Countermeasures
+  if (y < H - 105) {
+    y += 4;
+    pdf.setDrawColor(50, 50, 56);
+    pdf.line(M, y, W - M, y);
+    y += 16;
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.setTextColor(PALETTE.accent);
+    pdf.text("03 // RECOMMENDED OT/ICS ENGINEERING CONTROLS", M, y);
+    y += 14;
+
+    analysis.defenseRecommendations.forEach((rec) => {
+      if (y > H - 50) return;
+      pdf.setFont("courier", "normal");
+      pdf.setFontSize(8);
+      pdf.setTextColor(PALETTE.fg);
+      const rLines: string[] = pdf.splitTextToSize(`▸ ${rec}`, W - M * 2);
+      pdf.text(rLines, M, y);
+      y += rLines.length * 11 + 6;
+    });
+  }
+}
+
+/**
+ * Main Export Function: Generates and returns the 6-page forensic dossier PDF
  */
 export async function generateForensicDossierPDF(payload: DossierExportPayload): Promise<jsPDF> {
   const pdf = new jsPDF({
@@ -729,6 +1086,8 @@ export async function generateForensicDossierPDF(payload: DossierExportPayload):
     orientation: "portrait",
     compress: true, // Ultra-lightweight vector PDF (<150 KB)
   });
+
+  const analysis = payload.aiAnalysis || buildFallbackDossierAIAnalysis(payload);
 
   // Page 1: Original Cover with Enriched Context
   renderPage1(pdf, payload);
@@ -744,6 +1103,14 @@ export async function generateForensicDossierPDF(payload: DossierExportPayload):
   // Page 4: Operator Decisions, Empirical Dataset Facts & Final Outcome Banner
   pdf.addPage();
   renderPage4(pdf, payload);
+
+  // Page 5: AI Attack Architecture & Cyber-Physical Mechanics
+  pdf.addPage();
+  renderPage5(pdf, payload, analysis);
+
+  // Page 6: Research Paper Literature & Defense Engineering
+  pdf.addPage();
+  renderPage6(pdf, payload, analysis);
 
   return pdf;
 }

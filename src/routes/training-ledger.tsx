@@ -542,7 +542,7 @@ function TrainingLedgerPage() {
                     if (!operator?.loggedIn) {
                       if (!canGuestDownloadPdf()) {
                         alert(
-                          "GUEST QUOTA EXCEEDED: 1 sample PDF export is allowed for unauthenticated guests. Please sign in or initialize a dossier for unlimited official PDF debrief reports.",
+                          "GUEST QUOTA EXCEEDED: 2 sample PDF exports are allowed for unauthenticated guests. Please sign in or initialize a dossier for unlimited official PDF debrief reports.",
                         );
                         return;
                       }
@@ -555,7 +555,7 @@ function TrainingLedgerPage() {
                   <span>🖨️ PRINT / SAVE PDF</span>
                   {!operator?.loggedIn && (
                     <span className="text-[10px] bg-black text-accent px-1.5 py-0.5 ml-1">
-                      {canGuestDownloadPdf() ? "1 FREE SAMPLE" : "SIGN-IN REQ"}
+                      {canGuestDownloadPdf() ? "2 FREE SAMPLES" : "SIGN-IN REQ"}
                     </span>
                   )}
                 </button>

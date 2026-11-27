@@ -94,13 +94,15 @@ export function clearGuestRuns() {
 }
 
 /**
- * Check if the guest has already used their 1-time sample PDF download
+ * Check if the guest has remaining sample PDF downloads (2 allowed)
  */
 export function canGuestDownloadPdf(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    const count = parseInt(localStorage.getItem(GUEST_PDF_DOWNLOAD_KEY) || "0", 10);
-    return count < 1;
+    const raw = localStorage.getItem(GUEST_PDF_DOWNLOAD_KEY);
+    const parsed = raw ? parseInt(raw, 10) : 0;
+    const count = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    return count < 2;
   } catch {
     return true;
   }
@@ -112,7 +114,9 @@ export function canGuestDownloadPdf(): boolean {
 export function getGuestPdfDownloadCount(): number {
   if (typeof window === "undefined") return 0;
   try {
-    return parseInt(localStorage.getItem(GUEST_PDF_DOWNLOAD_KEY) || "0", 10);
+    const raw = localStorage.getItem(GUEST_PDF_DOWNLOAD_KEY);
+    const parsed = raw ? parseInt(raw, 10) : 0;
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   } catch {
     return 0;
   }

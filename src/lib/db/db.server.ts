@@ -37,6 +37,11 @@ sqlite.pragma("cache_size = -64000"); // 64MB memory cache
 sqlite.pragma("mmap_size = 268435456"); // 256MB memory-mapped I/O
 sqlite.pragma("temp_store = MEMORY");
 sqlite.pragma("foreign_keys = ON");
+try {
+  sqlite.pragma("optimize");
+} catch {
+  // Ignore if unsupported in read-only environment
+}
 
 if (!globalThis.__twinsec_db_initialized) {
   globalThis.__twinsec_db_initialized = true;
@@ -81,6 +86,9 @@ if (!globalThis.__twinsec_db_initialized) {
     mttr INTEGER NOT NULL DEFAULT 0,
     cost INTEGER NOT NULL DEFAULT 0,
     score INTEGER NOT NULL DEFAULT 0,
+    role TEXT,
+    briefing_generated_at TEXT,
+    last_hint_hash TEXT,
     share_url TEXT NOT NULL DEFAULT '',
     isolated_nodes TEXT,
     attack_type TEXT NOT NULL DEFAULT 'disruption',
@@ -281,6 +289,18 @@ if (!globalThis.__twinsec_db_initialized) {
     { name: "email_confirmed", type: "INTEGER NOT NULL DEFAULT 1" },
     { name: "accepted_terms_at", type: "TEXT" },
     { name: "preferences_json", type: "TEXT" },
+  ]);
+
+  autoMigrateTable("training_runs", [
+    { name: "role", type: "TEXT" },
+    { name: "briefing_generated_at", type: "TEXT" },
+    { name: "last_hint_hash", type: "TEXT" },
+    { name: "isolated_nodes", type: "TEXT" },
+    { name: "decision_history", type: "TEXT" },
+    { name: "terminal_commands", type: "TEXT" },
+    { name: "exfiltrated_data", type: "TEXT" },
+    { name: "simulation_state", type: "TEXT" },
+    { name: "completed_at", type: "TEXT" },
   ]);
 
   autoMigrateTable("simulation_scenarios", [

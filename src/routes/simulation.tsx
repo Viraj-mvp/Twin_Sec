@@ -72,7 +72,17 @@ import {
 } from "@/lib/simulation-graph";
 import { saveTrainingRun } from "@/lib/api/training.functions";
 import { applyTwinCommandFn, startTwinSimulationFn } from "@/lib/api/simulation.functions";
-import { saveGuestRun, canGuestDownloadPdf, recordGuestPdfDownload } from "@/lib/guest-store";
+import {
+  saveGuestRun,
+  canGuestDownloadPdf,
+  getGuestPdfDownloadCount,
+  recordGuestPdfDownload,
+} from "@/lib/guest-store";
+import {
+  generateDossierAIAnalysis,
+  type DossierAIAnalysisResult,
+} from "@/lib/api/intelligence.functions";
+import { CASE_FILES } from "@/data/case-files";
 import { FileSpreadsheet, FileDown, Trophy, Shield } from "lucide-react";
 import { generateSigmaRule, downloadSigmaRuleYml } from "@/lib/sigma-generator";
 import {
@@ -2277,10 +2287,11 @@ function SimulationPage() {
     return {
       mttd: outcome.mttd,
       mttr: outcome.mttr,
-      shed: `${outcome.mw} MW`,
+      shedLabel: sector === "water" ? outcome.impactLabel : "SHED",
+      shed: sector === "water" ? outcome.impactFormatted : `${outcome.mw} MW`,
       cost: outcome.cost,
     };
-  }, [outcome]);
+  }, [outcome, sector]);
 
   // Sync / reset streamed index when scrubbing backwards
   useEffect(() => {
@@ -2577,16 +2588,27 @@ function SimulationPage() {
       };
 
       if (!operator?.loggedIn) {
-        newLogs.push(
-          "[-] ACCESS DENIED: File and data export is restricted to authenticated operators.",
-        );
-        newLogs.push(
-          "[!] ACTION: Authenticate your operator dossier to unlock CSV, JSON, and report downloads.",
-        );
-        setAuthGateOpen(true);
+        if (
+          (exportFmt === "report" || exportFmt === "dossier" || exportFmt === "pdf") &&
+          canGuestDownloadPdf()
+        ) {
+          newLogs.push("[*] GUEST MODE: Exporting complimentary forensic PDF dossier...");
+          void exportDossier();
+        } else {
+          newLogs.push(
+            "[-] ACCESS DENIED: Guest PDF quota (2/2) exhausted or format requires operator sign-in.",
+          );
+          newLogs.push(
+            "[!] ACTION: Sign in to unlock unlimited CSV, JSON, and certified PDF dossier downloads.",
+          );
+          setAuthGateOpen(true);
+        }
       } else if (exportFmt === "csv") {
         exportRunLedgerCSV(ledgerData);
         newLogs.push("[+] SUCCESS: Exported run ledger data in CSV format.");
+      } else if (exportFmt === "pdf") {
+        void exportDossier();
+        newLogs.push("[+] SUCCESS: Generating forensic PDF dossier...");
       } else if (exportFmt === "report" || exportFmt === "html" || exportFmt === "dossier") {
         exportRunLedgerReport(ledgerData);
         newLogs.push("[+] SUCCESS: Exported run debrief dossier report in HTML format.");
@@ -3018,11 +3040,24 @@ function SimulationPage() {
       );
     } else if (cmd === "status") {
       const ml = graphState.mlClassification;
+      const wp = sector === "water" ? graphState.waterPhysics : undefined;
       newLogs.push(
         `[*] LIVE REAL-TIME TELEMETRY & CONTAINMENT METRICS (${sector.toUpperCase()} SECTOR):`,
-        `    Rotor / Process Speed: ${speedHz.toFixed(2)} Hz`,
-        `    Bearing / System Temp: ${bearingC.toFixed(1)} °C`,
-        `    Feeder Pressure:       ${pressure.toFixed(2)} bar`,
+        ...(wp
+          ? [
+              `    Chlorine Residual:     ${wp.chlorinePpm.toFixed(2)} ppm (Nominal: 2.95 ppm | WHO Limit: 4.0 ppm)`,
+              `    Dosing Valve (DOSE-A): ${wp.dosingValvePct.toFixed(1)} % (Nominal: 22.1 %)`,
+              `    Settling Tank Level:   ${wp.settlingTankPct.toFixed(1)} % (${wp.settlingTankM3.toFixed(0)} m³)`,
+              `    Intake Flow Rate:      ${wp.intakeFlowM3h.toFixed(1)} m³/h`,
+              `    Distribution Flow:     ${wp.distributionFlowM3h.toFixed(1)} m³/h`,
+              `    Distribution Pressure: ${wp.distributionPressureBar.toFixed(2)} bar (Nominal: 3.80 bar)`,
+              `    SIS-CL2 Interlock:     ${wp.sisArmed ? "[ARMED]" : "[DISARMED / BYPASSED]"}`,
+            ]
+          : [
+              `    Rotor / Process Speed: ${speedHz.toFixed(2)} Hz`,
+              `    Bearing / System Temp: ${bearingC.toFixed(1)} °C`,
+              `    Feeder Pressure:       ${pressure.toFixed(2)} bar`,
+            ]),
         `    Simulation Clock:      T+${fmt(t)}`,
         `    MTTD (Detection Time): ${graphState.mttdFormatted}`,
         `    MTTR (Recovery Time):  ${graphState.mttrFormatted}`,
@@ -3150,7 +3185,7 @@ function SimulationPage() {
   const exportDossier = useCallback(async () => {
     if (!operator?.loggedIn) {
       if (!canGuestDownloadPdf()) {
-        setShareToast("GUEST LIMIT REACHED (1/1 PDF) · SIGN IN FOR UNLIMITED CERTIFIED REPORTS");
+        setShareToast("GUEST LIMIT REACHED (2/2 PDF) · SIGN IN FOR UNLIMITED CERTIFIED REPORTS");
         setAuthGateOpen(true);
         window.setTimeout(() => setShareToast(null), 4000);
         return;
@@ -3158,10 +3193,50 @@ function SimulationPage() {
     }
 
     setExporting(true);
-    setShareToast("RENDERING DOSSIER…");
+    setShareToast("ANALYZING ATTACK & RESEARCH · RENDERING DOSSIER…");
     try {
       const wasPlaying = playing;
       setPlaying(false);
+
+      const matchedCase = CASE_FILES.find(
+        (cf) =>
+          cf.scenarioId === sector ||
+          cf.id.toLowerCase() === (activeHistoricalAttack?.id || "").toLowerCase() ||
+          cf.sector.toLowerCase().includes(sector.toLowerCase()),
+      );
+
+      let aiAnalysis: DossierAIAnalysisResult | null = null;
+      try {
+        aiAnalysis = await Promise.race([
+          generateDossierAIAnalysis({
+            data: {
+              sector,
+              exerciseCode: exercise.code,
+              exerciseTitle: exercise.title,
+              site: exercise.site,
+              adversary: exercise.adversary,
+              protocols: exercise.protocols || "Modbus TCP / IEC 60870-5-104 / DNP3",
+              outcomeBranch: outcome.branch,
+              historicalAttackName: activeHistoricalAttack?.name,
+              historicalAttackSummary: activeHistoricalAttack?.summary,
+              attackVector: activeHistoricalAttack?.attackVector,
+              physicsMetric: activeHistoricalAttack?.physicsImpact?.metric,
+              physicsConsequence: activeHistoricalAttack?.physicsImpact?.consequence,
+              researchReferences: matchedCase?.researchReferences.slice(0, 3).map((r) => ({
+                title: r.title,
+                authors: r.authors,
+                year: r.year,
+                publisher: r.publisher,
+                keyInsight: r.keyInsight,
+                url: r.url,
+              })),
+            },
+          }),
+          new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 6500)),
+        ]);
+      } catch {
+        aiAnalysis = null;
+      }
 
       const pdf = await generateForensicDossierPDF({
         exercise,
@@ -3181,9 +3256,25 @@ function SimulationPage() {
         terminalLogs,
         blastRadius: blastRadiusResult || activeNodeBlastRadius,
         historicalAttack: activeHistoricalAttack,
+        aiAnalysis,
       });
 
-      pdf.save(`twinsec-dossier-HW-${outcome.dossierId}.pdf`);
+      const filename = `twinsec-dossier-HW-${outcome.dossierId}.pdf`;
+      try {
+        const blob = pdf.output("blob");
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.rel = "noopener";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } catch {
+        pdf.save(filename);
+      }
+
       // Auto-persist drill to operator ledger (local for guest, DB for operator)
       saveDrillToLedger().catch((err) => {
         log.error("Failed to auto-persist drill to ledger:", err);
@@ -3191,9 +3282,12 @@ function SimulationPage() {
 
       if (!operator?.loggedIn) {
         recordGuestPdfDownload();
-        setShareToast("SAMPLE GUEST PDF EXPORTED (1/1) · SIGN IN FOR UNLIMITED CERTIFIED REPORTS");
+        const used = getGuestPdfDownloadCount();
+        setShareToast(
+          `SAMPLE GUEST PDF EXPORTED (${Math.min(used, 2)}/2) · SIGN IN FOR UNLIMITED CERTIFIED REPORTS`,
+        );
       } else {
-        setShareToast("DOSSIER EXPORTED · twinsec-dossier-HW-" + outcome.dossierId + ".pdf");
+        setShareToast("DOSSIER EXPORTED · " + filename);
       }
       window.setTimeout(() => setShareToast(null), 3500);
       if (wasPlaying) setPlaying(true);
@@ -3501,11 +3595,76 @@ function SimulationPage() {
           className="relative z-10 border-t border-rule bg-background/95 backdrop-blur-sm px-5 sm:px-6 lg:px-10 py-4 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center"
         >
           {/* Col 1: Real-time Physics Telemetry Gauges (md:col-span-5) */}
-          <div className="md:col-span-5 grid grid-cols-3 gap-3 border-r-0 md:border-r border-rule pr-0 md:pr-4">
-            <Gauge label="ROTOR" unit="Hz" value={speedHz} min={48} max={54} crit={52.5} />
-            <Gauge label="BEARING" unit="°C" value={bearingC} min={50} max={120} crit={95} />
-            <Gauge label="FEEDER" unit="bar" value={pressure} min={6} max={9} crit={7} invert />
-          </div>
+          {sector === "water" && graphState.waterPhysics ? (
+            <div className="md:col-span-5 space-y-2.5 border-r-0 md:border-r border-rule pr-0 md:pr-4">
+              <div className="grid grid-cols-3 gap-3">
+                <Gauge
+                  label="CHLORINE"
+                  unit="ppm"
+                  value={graphState.waterPhysics.chlorinePpm}
+                  min={0}
+                  max={10}
+                  crit={4.0}
+                />
+                <Gauge
+                  label="DOSE VALVE"
+                  unit="%"
+                  value={graphState.waterPhysics.dosingValvePct}
+                  min={0}
+                  max={100}
+                  crit={50}
+                />
+                <Gauge
+                  label="DIST PRESS"
+                  unit="bar"
+                  value={graphState.waterPhysics.distributionPressureBar}
+                  min={1}
+                  max={7}
+                  crit={5.5}
+                />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-rule/60 font-mono text-[10px]">
+                <div className="bg-card/60 border border-rule px-2 py-1">
+                  <span className="text-foreground/50 block text-[8px]">TANK LEVEL</span>
+                  <span
+                    className={`font-bold tabular-nums ${
+                      graphState.waterPhysics.isTankAlarm ? "text-danger" : "text-foreground"
+                    }`}
+                  >
+                    {graphState.waterPhysics.settlingTankPct.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="bg-card/60 border border-rule px-2 py-1">
+                  <span className="text-foreground/50 block text-[8px]">INTAKE FLOW</span>
+                  <span className="font-bold tabular-nums text-foreground">
+                    {graphState.waterPhysics.intakeFlowM3h.toFixed(0)} m³/h
+                  </span>
+                </div>
+                <div className="bg-card/60 border border-rule px-2 py-1">
+                  <span className="text-foreground/50 block text-[8px]">DIST FLOW</span>
+                  <span className="font-bold tabular-nums text-foreground">
+                    {graphState.waterPhysics.distributionFlowM3h.toFixed(0)} m³/h
+                  </span>
+                </div>
+                <div className="bg-card/60 border border-rule px-2 py-1">
+                  <span className="text-foreground/50 block text-[8px]">SIS-CL2</span>
+                  <span
+                    className={`font-bold ${
+                      graphState.waterPhysics.sisArmed ? "text-accent" : "text-danger animate-pulse"
+                    }`}
+                  >
+                    {graphState.waterPhysics.sisArmed ? "ARMED" : "DISARMED"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="md:col-span-5 grid grid-cols-3 gap-3 border-r-0 md:border-r border-rule pr-0 md:pr-4">
+              <Gauge label="ROTOR" unit="Hz" value={speedHz} min={48} max={54} crit={52.5} />
+              <Gauge label="BEARING" unit="°C" value={bearingC} min={50} max={120} crit={95} />
+              <Gauge label="FEEDER" unit="bar" value={pressure} min={6} max={9} crit={7} invert />
+            </div>
+          )}
 
           {/* Col 2: Active Phase & Frame Telemetry (md:col-span-4) */}
           <div className="md:col-span-4 font-mono text-xs space-y-1.5 border-r-0 md:border-r border-rule pr-0 md:pr-4">
@@ -4016,6 +4175,8 @@ function SimulationPage() {
                     activeIdx={activeIdx}
                     activeEvent={activeIdx >= 0 ? EVENTS[activeIdx] : null}
                     isolatedNodes={isolatedNodes}
+                    patchedNodes={patchedNodes}
+                    compromisedNodes={compromisedNodes}
                     choices={choices}
                     onApplyAdvisory={(adv) => {
                       setShareToast(`[ADVISORY APPLIED]: ${adv.incidentId}`);
@@ -4595,7 +4756,7 @@ function StatusBar({
   playing: boolean;
   compromised: number;
   speed: number;
-  live?: { mttd: string; mttr: string; shed: string; cost: string };
+  live?: { mttd: string; mttr: string; shedLabel?: string; shed: string; cost: string };
   halt?: { node: string; reason: string } | null;
   adversary?: string;
   mlState?: string;
@@ -4653,7 +4814,8 @@ function StatusBar({
             MTTR · <span className="text-ink tabular-nums font-bold">{live.mttr}</span>
           </span>
           <span className="truncate">
-            SHED · <span className="text-ink tabular-nums font-bold">{live.shed}</span>
+            {live.shedLabel || "SHED"} ·{" "}
+            <span className="text-ink tabular-nums font-bold">{live.shed}</span>
           </span>
           <span className="truncate">
             IMPACT · <span className="text-ink tabular-nums font-bold">{live.cost}</span>

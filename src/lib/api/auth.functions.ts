@@ -16,6 +16,7 @@ import {
   cleanExpiredSessions,
 } from "../auth.server";
 import { checkRateLimit, LIMITS, getClientIp } from "../rate-limit.server";
+import { safeJsonParse } from "../utils";
 
 // Standard session response interface
 export interface OperatorSession {
@@ -102,6 +103,12 @@ export const generateUniqueCallsign = createServerFn({ method: "POST" })
       .optional(),
   )
   .handler(async ({ data }) => {
+    const clientIp = getClientIp();
+    const rl = checkRateLimit(`callsign_gen:${clientIp}`, { limit: 30, windowMs: 60_000 });
+    if (!rl.allowed) {
+      throw new Error("Callsign generation rate limit exceeded. Please wait a moment.");
+    }
+
     const excluded = new Set((data?.exclude ?? []).map((c) => c.trim().toUpperCase()));
 
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -427,7 +434,7 @@ export const getOperatorSession = createServerFn({ method: "GET" }).handler(asyn
     role: operator.role,
     operatorTrack: operator.operatorTrack || "blue-team",
     loggedIn: true,
-    preferences: operator.preferencesJson ? JSON.parse(operator.preferencesJson) : undefined,
+    preferences: safeJsonParse<any>(operator.preferencesJson, undefined),
     sessionExpired: false,
   };
 });
@@ -451,7 +458,7 @@ export const updateOperatorPreferences = createServerFn({ method: "POST" })
       return { success: false, reason: "unauthorized" };
     }
 
-    const currentPrefs = operator.preferencesJson ? JSON.parse(operator.preferencesJson) : {};
+    const currentPrefs = safeJsonParse<Record<string, any>>(operator.preferencesJson, {});
     const sanitizedPrefs = { ...currentPrefs, ...data };
 
     await db

@@ -8,8 +8,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { otcadParser } from "../data/otcad/otcad-parser";
 import type { OtcadAttackRecord, OtcadSummary } from "../data/otcad/types";
 
+let cachedOtcadSummary: OtcadSummary | null = null;
+
 export const getOtcadSummaryFn = createServerFn({ method: "GET" }).handler(async () => {
-  return otcadParser.getSummary();
+  if (!cachedOtcadSummary) {
+    cachedOtcadSummary = await otcadParser.getSummary();
+  }
+  return cachedOtcadSummary;
 });
 
 export const searchOtcadIncidentsFn = createServerFn({ method: "GET" })

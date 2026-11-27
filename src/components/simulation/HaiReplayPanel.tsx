@@ -26,6 +26,8 @@ interface HaiReplayPanelProps {
   activeIdx?: number;
   activeEvent?: any;
   isolatedNodes?: Set<string>;
+  patchedNodes?: Set<string>;
+  compromisedNodes?: Set<string>;
   choices?: Record<string, string>;
 }
 
@@ -117,6 +119,8 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({
   activeIdx = -1,
   activeEvent,
   isolatedNodes,
+  patchedNodes,
+  compromisedNodes,
   choices,
 }) => {
   const [attackPeriods, setAttackPeriods] = useState<HaiAttackPeriod[]>([]);
@@ -221,12 +225,34 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({
     };
   }, [selectedAttackIdx, threshold]);
 
-  // Pre-attack detection: Simulation has not started or is before first attack event
-  const isPreAttack = (activeIdx === undefined || activeIdx < 0) && (t === undefined || t < 15);
+  // Pre-attack detection linked to real graph propagation:
+  // Remains in nominal HAI baseline until an OT controller/actuator node is compromised in the graph
+  const hasPhysicalAttack = useMemo(() => {
+    if (compromisedNodes && compromisedNodes.size > 0) {
+      const otTargets = [
+        "plc-3",
+        "plc-7",
+        "cent",
+        "brk",
+        "sis",
+        "r33",
+        "load1",
+        "tank",
+        "d1",
+        "hvac",
+        "ahu",
+      ];
+      return otTargets.some((id) => compromisedNodes.has(id));
+    }
+    return activeIdx !== undefined && activeIdx >= 0 && t !== undefined && t >= 15;
+  }, [compromisedNodes, activeIdx, t]);
 
-  // Operator intervention check: Did user air-gap isolate or choose mitigation action?
+  const isPreAttack = !hasPhysicalAttack;
+
+  // Operator intervention check: Did user air-gap isolate, patch, or choose ACT in Decision Box?
   const hasIntervened = useMemo(() => {
     const hasIsolated = isolatedNodes ? isolatedNodes.size > 0 : false;
+    const hasPatched = patchedNodes ? patchedNodes.size > 0 : false;
     const hasChoice = choices
       ? Object.values(choices).some((c) =>
           ["act", "isolate", "defend", "override", "failover", "patch", "contain"].some((term) =>
@@ -234,8 +260,8 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({
           ),
         )
       : false;
-    return hasIsolated || hasChoice;
-  }, [isolatedNodes, choices]);
+    return hasIsolated || hasPatched || hasChoice;
+  }, [isolatedNodes, patchedNodes, choices]);
 
   // Connect telemetry stream directly to simulation clock when sync is enabled
   useEffect(() => {
@@ -252,44 +278,42 @@ export const HaiReplayPanel: React.FC<HaiReplayPanelProps> = ({
     }
   }, [t, totalTime, syncWithSimulation, telemetryRows.length]);
 
-  // Dynamic Telemetry Shaping: Connect values directly to attack phase and user decisions
+  // Real HAI 23.05 row selection driven strictly by graph attack & user decision state (zero Math.sin)
   const effectiveRows = useMemo(() => {
     if (telemetryRows.length === 0) return [];
+    const nominalRows = telemetryRows.filter((r) => r.label === 0);
+    const safePool = nominalRows.length > 0 ? nominalRows : [telemetryRows[0]];
 
     if (isPreAttack) {
-      // Nominal pre-attack steady-state baseline: all sensors stay well within ±0.2 sigma
-      const baseVal = telemetryRows[0]?.[selectedMetric] ?? 50;
+      // Before attack reaches OT/physical nodes: use only real HAI 23.05 label===0 nominal rows
       return telemetryRows.map((r, i) => {
-        const nominalJitter = Math.sin(i * 0.12) * (Math.abs(baseVal) * 0.005 || 0.08);
+        const nom = safePool[i % safePool.length];
         return {
-          ...r,
+          ...nom,
+          timestamp: r.timestamp,
           label: 0,
-          [selectedMetric]: baseVal + nominalJitter,
         };
       });
     }
 
     if (hasIntervened) {
-      // Operator intervention: Air-gap severance or active mitigation bends drift back to safe envelope
-      const baseline = telemetryRows[0]?.[selectedMetric] ?? 50;
+      // Operator mitigated via Decision Box / air-gap / patch: transition from attack rows back to real HAI nominal rows
       return telemetryRows.map((r, i) => {
-        const rawVal = r[selectedMetric] ?? baseline;
         if (r.label === 1 && i > 15) {
-          // Excursion is suppressed by 88% and stabilized
-          const damped = baseline + (rawVal - baseline) * 0.12;
+          const nom = safePool[i % safePool.length];
           return {
-            ...r,
-            label: 0, // Anomaly resolved by operator action
-            [selectedMetric]: damped,
+            ...nom,
+            timestamp: r.timestamp,
+            label: 0,
           };
         }
         return r;
       });
     }
 
-    // Unmitigated attack: Full excursion
+    // Unmitigated attack in graph: full empirical HAI 23.05 attack window
     return telemetryRows;
-  }, [telemetryRows, isPreAttack, hasIntervened, selectedMetric]);
+  }, [telemetryRows, isPreAttack, hasIntervened]);
 
   // Replay animation loop (when playing manually)
   useEffect(() => {

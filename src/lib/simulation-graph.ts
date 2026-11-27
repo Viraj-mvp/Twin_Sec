@@ -59,6 +59,22 @@ export interface SimulationGraphState {
     isBearingAlarm: boolean;
     isPressureAlarm: boolean;
   };
+  waterPhysics?: WaterPhysicsState;
+}
+
+export interface WaterPhysicsState {
+  chlorinePpm: number;
+  dosingValvePct: number;
+  settlingTankPct: number;
+  settlingTankM3: number;
+  intakeFlowM3h: number;
+  distributionFlowM3h: number;
+  distributionPressureBar: number;
+  sisArmed: boolean;
+  isChlorineAlarm: boolean;
+  isValveAlarm: boolean;
+  isPressureAlarm: boolean;
+  isTankAlarm: boolean;
 }
 
 /**
@@ -588,7 +604,74 @@ export function evaluateSimulationState(params: {
   }
 
   let chlorinePpm = sector === "water" ? haiSample.chlorinePpm : 2.0;
-  if (overrideChlorine !== null) {
+  let waterPhysics: WaterPhysicsState | undefined;
+
+  if (sector === "water") {
+    const dosingCompromised = compromisedNodes.has("plc-3") || compromisedNodes.has("cent");
+    const pumpCompromised = compromisedNodes.has("plc-7") || compromisedNodes.has("brk");
+    const sisDisarmed =
+      compromisedNodes.has("sis") && !isolatedNodes.has("sis") && !patchedNodes.has("sis");
+    const basinIsolated = isolatedNodes.has("plc-7") || isolatedNodes.has("brk");
+    const dosingMitigated =
+      isolatedNodes.has("plc-3") ||
+      isolatedNodes.has("cent") ||
+      patchedNodes.has("plc-3") ||
+      patchedNodes.has("cent");
+
+    if (overrideChlorine !== null) {
+      chlorinePpm = overrideChlorine;
+    } else if (dosingCompromised && !dosingMitigated) {
+      chlorinePpm = haiSample.chlorinePpm + phase * 5.6 * physicsMul;
+    } else {
+      chlorinePpm = haiSample.chlorinePpm;
+    }
+
+    const dosingValvePct =
+      overrideChlorine !== null
+        ? Math.max(0, Math.min(100, (overrideChlorine / 2.95) * 22.1))
+        : Math.max(0, Math.min(100, (chlorinePpm / 2.95) * 22.1));
+
+    const intakeFlowM3h =
+      pumpCompromised && !basinIsolated ? Math.min(500, 299.0 + phase * 85.0 * physicsMul) : 299.0;
+
+    const distributionFlowM3h = basinIsolated
+      ? 120.0
+      : pumpCompromised
+        ? Math.min(450, 292.5 + phase * 157.5 * physicsMul)
+        : 292.5;
+
+    const settlingTankPct = Math.max(
+      10,
+      Math.min(98, 65.0 + (intakeFlowM3h - distributionFlowM3h) * 0.08),
+    );
+    const settlingTankM3 = (settlingTankPct / 100) * 2000;
+
+    // Grounded in HAI 23.05 pressureBar normalized to 3.80 bar municipal distribution scale
+    const haiBasePressure = Math.max(2.6, Math.min(4.4, haiSample.pressureBar + 2.76));
+    const distributionPressureBar =
+      overridePressure !== null
+        ? overridePressure
+        : basinIsolated
+          ? 2.45
+          : pumpCompromised
+            ? haiBasePressure + phase * 1.9 * physicsMul
+            : haiBasePressure;
+
+    waterPhysics = {
+      chlorinePpm,
+      dosingValvePct,
+      settlingTankPct,
+      settlingTankM3,
+      intakeFlowM3h,
+      distributionFlowM3h,
+      distributionPressureBar,
+      sisArmed: !sisDisarmed,
+      isChlorineAlarm: chlorinePpm > 4.0,
+      isValveAlarm: dosingValvePct > 50.0,
+      isPressureAlarm: distributionPressureBar > 5.5 || distributionPressureBar < 2.2,
+      isTankAlarm: settlingTankPct > 90.0 || settlingTankPct < 20.0,
+    };
+  } else if (overrideChlorine !== null) {
     chlorinePpm = overrideChlorine;
   }
 
@@ -623,7 +706,7 @@ export function evaluateSimulationState(params: {
     physicsMul,
     mlClassification: classifyTelemetrySample({
       frequencyHz: speedHz,
-      pressureBar: pressure,
+      pressureBar: waterPhysics ? waterPhysics.distributionPressureBar : pressure,
       chlorinePpm,
       temperatureC: bearingC,
     }),
@@ -635,5 +718,6 @@ export function evaluateSimulationState(params: {
       isBearingAlarm: bearingC >= 95.0,
       isPressureAlarm: pressure <= 7.0,
     },
+    waterPhysics,
   };
 }

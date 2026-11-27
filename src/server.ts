@@ -38,6 +38,7 @@ function getRateLimitConfig(path: string): { limit: number; windowMs: number } {
   return RATE_LIMIT_CONFIG.default;
 }
 
+const MAX_RATE_LIMIT_ENTRIES = 2000;
 let lastRateLimitCleanup = 0;
 
 function isRateLimited(request: Request): { limited: boolean; remaining: number; reset: number } {
@@ -91,6 +92,10 @@ function isRateLimited(request: Request): { limited: boolean; remaining: number;
   let entry = rateLimitStore.get(key);
 
   if (!entry || now > entry.resetTime) {
+    if (!rateLimitStore.has(key) && rateLimitStore.size >= MAX_RATE_LIMIT_ENTRIES) {
+      const oldestKey = rateLimitStore.keys().next().value;
+      if (oldestKey !== undefined) rateLimitStore.delete(oldestKey);
+    }
     entry = { count: 0, resetTime: now + config.windowMs };
     rateLimitStore.set(key, entry);
   }
@@ -177,6 +182,32 @@ export default {
         return new Response(null, { status: 499 });
       }
 
+      // Step 0: Short-circuit if client already disconnected before processing
+      if (request.signal?.aborted) {
+        return new Response(null, { status: 499 });
+      }
+
+      // Production CSRF Origin guard on mutating RPC requests
+      if (process.env.NODE_ENV === "production" && request.method === "POST") {
+        const origin = request.headers.get("origin");
+        const host = request.headers.get("host");
+        if (origin && host) {
+          try {
+            if (new URL(origin).host !== host) {
+              return new Response(JSON.stringify({ error: "Invalid request origin" }), {
+                status: 403,
+                headers: { "Content-Type": "application/json" },
+              });
+            }
+          } catch {
+            return new Response(JSON.stringify({ error: "Invalid request origin" }), {
+              status: 403,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        }
+      }
+
       // Step 1: Check rate limit
       const rateLimit = isRateLimited(request);
       if (rateLimit.limited) {
@@ -194,6 +225,10 @@ export default {
       // Step 2: Get server entry and handle request
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+
+      if (request.signal?.aborted && response.status >= 500) {
+        return new Response(null, { status: 499 });
+      }
 
       // Step 3: Normalize SSR errors
       const normalizedResponse = await normalizeCatastrophicSsrResponse(response, request);

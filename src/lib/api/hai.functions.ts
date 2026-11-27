@@ -15,8 +15,13 @@ export const getHaiDatasetOverviewFn = createServerFn({ method: "GET" }).handler
   return haiDataParser.getStats();
 });
 
+let cachedAttackPeriods: Awaited<ReturnType<typeof haiDataParser.getAttackPeriods>> | null = null;
+
 export const getHaiAttackPeriodsFn = createServerFn({ method: "GET" }).handler(async () => {
-  return haiDataParser.getAttackPeriods();
+  if (!cachedAttackPeriods) {
+    cachedAttackPeriods = await haiDataParser.getAttackPeriods();
+  }
+  return cachedAttackPeriods;
 });
 
 export const getHaiTelemetryWindowFn = createServerFn({ method: "GET" })

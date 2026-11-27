@@ -183,31 +183,36 @@ export const OtcadBrowserPanel: React.FC<OtcadBrowserPanelProps> = ({
 
   useEffect(() => {
     let mounted = true;
-    setIsLoading(true);
+    const delayMs = searchQuery ? 250 : 0;
+    const timer = setTimeout(() => {
+      if (!mounted) return;
+      setIsLoading(true);
 
-    searchOtcadIncidentsFn({
-      data: {
-        query: searchQuery,
-        industry: selectedIndustry === "ALL" ? undefined : selectedIndustry,
-        attackType: selectedAttackType === "ALL" ? undefined : selectedAttackType,
-      },
-    })
-      .then((res) => {
-        if (mounted && res) {
-          setIncidents(res.incidents);
-          setIsLoading(false);
-          if (res.incidents.length > 0) {
-            setSelectedIncident((prev) => prev || res.incidents[0]);
-          }
-        }
+      searchOtcadIncidentsFn({
+        data: {
+          query: searchQuery,
+          industry: selectedIndustry === "ALL" ? undefined : selectedIndustry,
+          attackType: selectedAttackType === "ALL" ? undefined : selectedAttackType,
+        },
       })
-      .catch((err) => {
-        console.error("Failed to query OTCAD incidents:", err);
-        if (mounted) setIsLoading(false);
-      });
+        .then((res) => {
+          if (mounted && res) {
+            setIncidents(res.incidents);
+            setIsLoading(false);
+            if (res.incidents.length > 0) {
+              setSelectedIncident((prev) => prev || res.incidents[0]);
+            }
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to query OTCAD incidents:", err);
+          if (mounted) setIsLoading(false);
+        });
+    }, delayMs);
 
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
   }, [searchQuery, selectedIndustry, selectedAttackType]);
 

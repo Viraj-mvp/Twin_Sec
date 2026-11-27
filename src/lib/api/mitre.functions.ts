@@ -9,8 +9,13 @@ import { z } from "zod";
 import { mitreParser } from "../data/mitre/mitre-stix-parser";
 import type { MitreTechnique, MitreCatalogSummary } from "../data/mitre/types";
 
+let cachedMitreSummary: MitreCatalogSummary | null = null;
+
 export const getMitreSummaryFn = createServerFn({ method: "GET" }).handler(async () => {
-  return mitreParser.getSummary();
+  if (!cachedMitreSummary) {
+    cachedMitreSummary = await mitreParser.getSummary();
+  }
+  return cachedMitreSummary;
 });
 
 export const searchMitreTechniquesFn = createServerFn({ method: "GET" })
