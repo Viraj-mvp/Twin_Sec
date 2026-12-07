@@ -117,7 +117,7 @@ export class HaiDataParser {
     this.baseDir =
       customDir ||
       process.env.HAI_DATASET_DIR ||
-      resolveDatasetPath("hai", "hai-23.05");
+      resolveDatasetPath("water-plant", "hai-23.05");
   }
 
   public init(): boolean {

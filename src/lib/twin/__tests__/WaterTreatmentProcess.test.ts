@@ -10,6 +10,10 @@ import { describe, it, expect } from "vitest";
 import { WaterTreatmentProcess } from "../process/WaterTreatmentProcess";
 import { evaluateSimulationState } from "@/lib/simulation-graph";
 import { DEFAULT_NODES, EDGES, DEFAULT_DECISIONS } from "@/data/scenarios";
+import { buildWaterAttackCsvSeries } from "@/sectors/water/physics";
+import { formatWaterAttackCsv } from "@/sectors/water/attack-primitives";
+import { WATER_ATTACK_LIBRARY } from "@/sectors/water/attack-library";
+import { scopeWaterDatasetFrame } from "@/sectors/water/dataset-engine";
 
 describe("WaterTreatmentProcess Physics Unit Tests", () => {
   it("validates nominal bounds, pump hydraulics, and chemical dosing causality", () => {
@@ -38,6 +42,70 @@ describe("WaterTreatmentProcess Physics Unit Tests", () => {
     // 4. Emergency trip -> Actuators close and process enters safe containment
     plant.emergencyTrip();
     expect(plant.isTripped()).toBe(true);
+  });
+
+  it("models pumpStress dry-run wear, causal pH shift, 3-truth divergence, and distinct attack CSV generation", () => {
+    expect(WATER_ATTACK_LIBRARY.length).toBe(14);
+
+    // Dry-run pump stress test (low tank level + pump forced ON -> DEGRADED)
+    const dryPlant = new WaterTreatmentProcess();
+    dryPlant.setVariable("settlingTankLevel", 12);
+    dryPlant.setVariable("settlingTankVolume", 240);
+    for (let i = 0; i < 15; i++) {
+      dryPlant.tick(1.0, { intakePumpSpeed: 90, distributionPumpSpeed: 80 });
+    }
+    const dryState = dryPlant.getState();
+    expect(dryState.pumpStress).toBeGreaterThanOrEqual(55);
+    expect(dryState.equipmentState).toBe("DEGRADED");
+
+    // Causal pH shift when chlorine rises
+    const chemPlant = new WaterTreatmentProcess();
+    for (let i = 0; i < 30; i++) {
+      chemPlant.tick(1.0, { dosingValvePosition: 100 });
+    }
+    expect(chemPlant.getState().pH).toBeLessThan(7.2);
+
+    // 3-Truths divergence on WADI replay + distinct CSV generation
+    const csvRows = buildWaterAttackCsvSeries({
+      totalTime: 9600,
+      compromisedNodes: new Set(["ews-04", "plc-3"]),
+      isolatedNodes: new Set(),
+      patchedNodes: new Set(),
+      physicsMul: 1,
+      controllerOverrides: {},
+      haiBaseline: { chlorinePpm: 2.95, pressureBar: 1.04 },
+      waterAttackId: "water-wadi-sensor-replay",
+    });
+    expect(csvRows.length).toBe(25);
+    const lastRow = csvRows[csvRows.length - 1];
+    expect(lastRow.physicalChlorinePpm).toBeGreaterThan(lastRow.scadaChlorinePpm);
+    const csvText = formatWaterAttackCsv(csvRows);
+    expect(csvText).toContain("water-wadi-sensor-replay");
+    expect(csvText).toContain("PLC != SCADA");
+
+    // Real-time Water dataset scoping engine reacts to graph compromises and mitigations
+    const waterAttack = scopeWaterDatasetFrame({
+      t: 3000,
+      totalTime: 9600,
+      activeIdx: 3,
+      compromisedNodes: new Set(["ews-04", "plc-7"]),
+      isolatedNodes: new Set(),
+      patchedNodes: new Set(),
+      haiBaseline: { chlorinePpm: 2.95, pressureBar: 1.04 },
+    });
+    expect(waterAttack.spec.id).toBe("water-swat-pump-stress");
+    expect(waterAttack.isMitigated).toBe(false);
+
+    const waterMitigated = scopeWaterDatasetFrame({
+      t: 3000,
+      totalTime: 9600,
+      activeIdx: 3,
+      compromisedNodes: new Set(["ews-04", "plc-7", "plc-3"]),
+      isolatedNodes: new Set(["plc-7", "plc-3"]),
+      patchedNodes: new Set(),
+      haiBaseline: { chlorinePpm: 2.95, pressureBar: 1.04 },
+    });
+    expect(waterMitigated.isMitigated).toBe(true);
   });
 
   it("populates altered waterPhysics only for water sector in evaluateSimulationState", () => {

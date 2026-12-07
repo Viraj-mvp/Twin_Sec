@@ -18,12 +18,20 @@
 
 export interface PowerGridState {
   frequencyHz: number; // Rotor / Grid Frequency (Nominal 50.0 Hz)
+  rocofHzPerSec: number; // Rate of Change of Frequency df/dt (Hz/s)
   mechanicalPowerMw: number; // Turbine mechanical power input
   electricalLoadMw: number; // Grid demand + auxiliary load bank
+  busVoltagePu: number; // Transmission bus voltage (Nominal 1.00 pu)
+  busVoltageKv: number; // Transmission bus voltage (Nominal 330.0 kV)
+  phaseAngleDeg: number; // Synchrophasor rotor/bus angle (Nominal 22.0°)
+  lineCurrentA: number; // Feeder line current (Nominal 24.5 A scaled / 1.00 pu)
+  reactivePowerMvar: number; // Reactive power flow (Nominal 2.4 MVAr)
   bearingTemperatureC: number; // Turbine shaft bearing temperature (°C)
   feederPressureBar: number; // Transformer coolant & feeder head pressure (bar)
   governorSetpointHz: number; // PLC governor target setpoint
   breakerClosed: boolean; // Breaker BRK-33B physical latch state
+  relayTampered: boolean; // Protection relay PLC-7 disabled/modified flag
+  outOfPhaseReclose: boolean; // Aurora-style out-of-phase breaker reclosing flag
   isResonanceBand: boolean; // Frequency entered destructive mechanical vibration band (>52.5 Hz)
   isBreakerTripped: boolean; // Overcurrent / differential protection trip flag
 }
@@ -33,6 +41,10 @@ export const POWER_PROCESS_PARAMS = {
   sRatedMw: 720.0, // Rated generator apparent capacity (MW)
   inertiaH: 4.2, // Inertia constant (seconds)
   dampingD: 1.5, // Damping coefficient (MW/Hz)
+  nominalBusKv: 330.0, // 330kV transmission bus nominal
+  nominalPhaseDeg: 22.0, // Steady-state synchrophasor angle (deg)
+  nominalLineCurrentA: 24.5, // Nominal feeder current (A)
+  nominalReactiveMvar: 2.4, // Nominal reactive power (MVAr)
   ambientTemp: 28.0, // Ambient baseline (°C)
   nominalBearingTemp: 62.0, // Steady-state thermal equilibrium (°C)
   thermalTauSec: 85.0, // Thermal time constant (seconds)
@@ -40,6 +52,8 @@ export const POWER_PROCESS_PARAMS = {
   hydraulicTauSec: 12.0, // Hydraulic response time constant (seconds)
   alarmFreqHigh: 52.5, // High frequency trip threshold (Hz)
   alarmFreqLow: 47.5, // Low frequency under-speed threshold (Hz)
+  alarmRocofHzPerSec: 1.0, // Rate of change of frequency trip threshold (Hz/s)
+  alarmPhaseDeg: 60.0, // Out-of-step warning threshold (deg)
   alarmTempHigh: 95.0, // Bearing catastrophic resonance thermal limit (°C)
   alarmPressureLow: 7.0, // Oil cavitation pressure threshold (bar)
   auxLoadBankMw: 14.0, // Critical Sector-9 breaker load (MW)
@@ -56,12 +70,20 @@ export class PowerGridProcess {
     const P = POWER_PROCESS_PARAMS;
     return {
       frequencyHz: P.f0,
+      rocofHzPerSec: 0,
       mechanicalPowerMw: P.auxLoadBankMw,
       electricalLoadMw: P.auxLoadBankMw,
+      busVoltagePu: 1.0,
+      busVoltageKv: P.nominalBusKv,
+      phaseAngleDeg: P.nominalPhaseDeg,
+      lineCurrentA: P.nominalLineCurrentA,
+      reactivePowerMvar: P.nominalReactiveMvar,
       bearingTemperatureC: P.nominalBearingTemp,
       feederPressureBar: P.nominalOilPressure,
       governorSetpointHz: P.f0,
       breakerClosed: true,
+      relayTampered: false,
+      outOfPhaseReclose: false,
       isResonanceBand: false,
       isBreakerTripped: false,
     };
@@ -80,6 +102,8 @@ export class PowerGridProcess {
       governorSetpointHz?: number;
       breakerTrip?: boolean;
       manualLoadShedMw?: number;
+      relayTampered?: boolean;
+      outOfPhaseReclose?: boolean;
     },
   ): PowerGridState {
     const P = POWER_PROCESS_PARAMS;
@@ -88,6 +112,15 @@ export class PowerGridProcess {
     // 1. Process Operator / Adversary Controller Inputs
     if (inputs?.governorSetpointHz !== undefined) {
       s.governorSetpointHz = Math.max(40.0, Math.min(65.0, inputs.governorSetpointHz));
+    }
+
+    if (inputs?.relayTampered !== undefined) {
+      s.relayTampered = inputs.relayTampered;
+    }
+
+    if (inputs?.outOfPhaseReclose) {
+      s.outOfPhaseReclose = true;
+      s.breakerClosed = true;
     }
 
     if (inputs?.breakerTrip) {
@@ -114,8 +147,41 @@ export class PowerGridProcess {
     const dampingRetardation = P.dampingD * (s.frequencyHz - P.f0);
     const dfDt = (powerMismatch * P.f0 - dampingRetardation) / (2 * P.inertiaH);
 
+    s.rocofHzPerSec = Number(dfDt.toFixed(4));
     s.frequencyHz += dfDt * dt;
     s.frequencyHz = Math.max(35.0, Math.min(65.0, s.frequencyHz));
+
+    // 4b. Synchrophasor Phase Angle, Bus Voltage & Line Current Dynamics
+    const angleDelta = 360 * (s.frequencyHz - P.f0) * dt * 0.05;
+    s.phaseAngleDeg = Math.max(
+      -180,
+      Math.min(180, s.phaseAngleDeg + angleDelta + (s.outOfPhaseReclose ? 28 * dt : 0)),
+    );
+    const freqDeviation = Math.abs(s.frequencyHz - P.f0);
+    s.busVoltagePu = s.breakerClosed
+      ? Math.max(
+          0.65,
+          Math.min(1.25, 1.0 - freqDeviation * 0.032 - (s.outOfPhaseReclose ? 0.14 : 0)),
+        )
+      : 0.82;
+    s.busVoltageKv = Number((s.busVoltagePu * P.nominalBusKv).toFixed(1));
+    s.lineCurrentA = s.breakerClosed
+      ? Number(
+          (
+            P.nominalLineCurrentA *
+            (1 + freqDeviation * 0.14 + (s.outOfPhaseReclose ? 0.85 : 0))
+          ).toFixed(2),
+        )
+      : 0;
+    s.reactivePowerMvar = s.breakerClosed
+      ? Number(
+          (
+            P.nominalReactiveMvar +
+            Math.abs(1.0 - s.busVoltagePu) * 42 +
+            (s.outOfPhaseReclose ? 14.5 : 0)
+          ).toFixed(2),
+        )
+      : 0.4;
 
     // 5. Bearing Thermodynamic Temperature Model
     // Losses scale with (f / f0)^2; heat dissipation follows Newton's cooling law

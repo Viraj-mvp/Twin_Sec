@@ -6,7 +6,9 @@
  */
 
 import type { AttackScenario } from "./types";
-import { DEFAULT_NODES, EDGES, DEFAULT_DECISIONS } from "@/data/scenarios";
+import { EDGES, DEFAULT_DECISIONS, getScenarioData } from "@/data/scenarios";
+
+const POWER_TOPOLOGY = getScenarioData("power");
 
 export const POWER_SCENARIO: AttackScenario = {
   id: "power",
@@ -23,7 +25,7 @@ export const POWER_SCENARIO: AttackScenario = {
   duration: 9600,
   severity: "CRITICAL",
   mitreMapping: ["T0865", "T0886", "T0855", "T0836", "T0831", "T0813"],
-  nodes: DEFAULT_NODES.map((n) => ({ ...n })),
+  nodes: POWER_TOPOLOGY.nodes.map((n) => ({ ...n })),
   edges: EDGES.map((e) => ({ ...e })),
   decisions: DEFAULT_DECISIONS.map((d) => ({
     ...d,

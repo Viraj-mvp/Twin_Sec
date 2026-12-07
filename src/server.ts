@@ -23,9 +23,12 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 
 // Rate limit configuration per endpoint path pattern
 const RATE_LIMIT_CONFIG: Record<string, { limit: number; windowMs: number }> = {
+  "/_rpc/loginOperator": { limit: 15, windowMs: 60000 }, // 15 auth attempts per minute
+  "/_rpc/registerOperator": { limit: 10, windowMs: 60000 }, // 10 registrations per minute
   "/_rpc/generateTerminalCommand": { limit: 30, windowMs: 60000 }, // 30 requests per minute
   "/_rpc/generateEspionageBriefing": { limit: 10, windowMs: 60000 }, // 10 requests per minute
   "/_rpc/generateDynamicAttack": { limit: 10, windowMs: 60000 }, // 10 requests per minute
+  "/_rpc/generateDossierAIAnalysis": { limit: 20, windowMs: 60000 }, // 20 AI dossier requests per minute
   default: { limit: 100, windowMs: 60000 }, // 100 requests per minute for everything else
 };
 
@@ -245,7 +248,7 @@ export default {
           "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
           "img-src 'self' data: https: http: blob:",
           "font-src 'self' https://fonts.gstatic.com data:",
-          "connect-src 'self' ws: wss: http: https: https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://generativelanguage.googleapis.com",
+          "connect-src 'self' ws: wss: http://localhost:11434 http://127.0.0.1:11434 https://api.openai.com https://openrouter.ai https://api.groq.com https://api.cerebras.ai https://generativelanguage.googleapis.com https://cti-taxii.mitre.org https://raw.githubusercontent.com",
           "frame-src 'none'",
           "object-src 'none'",
           "base-uri 'self'",
@@ -256,9 +259,11 @@ export default {
       // Other security headers
       headers.set("X-Frame-Options", "DENY");
       headers.set("X-Content-Type-Options", "nosniff");
-      headers.set("X-XSS-Protection", "1; mode=block");
       headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+      if (process.env.NODE_ENV === "production") {
+        headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+      }
 
       // Add rate limit headers
       headers.set(

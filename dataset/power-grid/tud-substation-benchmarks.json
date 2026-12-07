@@ -1,0 +1,3294 @@
+{
+  "dataset": "TUD CPPS Digital Substation (RTDS + IEC 61850 HIL)",
+  "doi": "10.5281/zenodo.15371179",
+  "scenarios": [
+    {
+      "id": "tud-baseline",
+      "scenario": "Baseline",
+      "sourceFile": "baseline1_rscad.csv",
+      "rawRowCount": 37500,
+      "points": [
+        {
+          "tSec": 0.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 1.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 2.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 3.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 4.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 5.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 7.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 8.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 10.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 11.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 12.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 13.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 14.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 15.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 16.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 17.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 18.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 19.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 20.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 21.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 22.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 23.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 24.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 25.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 26.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 27.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 28.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 29.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 30.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 31.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 32.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 33.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 34.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 35.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 36.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 37.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 38.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 39.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 40.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 41.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 42.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 43.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 44.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 45.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 47.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 48.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 50.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 51.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 52.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 54.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 55.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 57.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 58.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        }
+      ]
+    },
+    {
+      "id": "tud-fault",
+      "scenario": "Fault",
+      "sourceFile": "faults_no_reclosure1_rscad.csv",
+      "rawRowCount": 37500,
+      "points": [
+        {
+          "tSec": 0.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 1.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 2.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 3.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 4.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 5.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 7.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 8.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 10.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 11.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 12.998,
+          "vRmsKv": 196.95,
+          "iRmsA": 0.662,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": true,
+          "viedTrip": true
+        },
+        {
+          "tSec": 13.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.047,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 14.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.048,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 15.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.048,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 16.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.047,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 17.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.047,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 18.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.048,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 19.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.047,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 20.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.048,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 21.998,
+          "vRmsKv": 198.19,
+          "iRmsA": 0.047,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 22.998,
+          "vRmsKv": 197.79,
+          "iRmsA": 0.029,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 23.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 24.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 25.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 26.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 27.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 28.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 29.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 30.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 31.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 32.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 33.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 34.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 35.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 36.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 37.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 38.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 39.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 40.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 41.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 42.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 43.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 44.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 45.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 47.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 48.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 50.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 51.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 52.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 54.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 55.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 57.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 58.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": true,
+          "iedTrip": false,
+          "viedTrip": false
+        }
+      ]
+    },
+    {
+      "id": "tud-goose-injection",
+      "scenario": "GOOSE Injection",
+      "sourceFile": "ied_injection_baseline1_rscad.csv",
+      "rawRowCount": 37500,
+      "points": [
+        {
+          "tSec": 0.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 1.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 2.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 3.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 4.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 5.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 7.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 8.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 10.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 11.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 12.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 13.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 14.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 15.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 16.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 17.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 18.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 19.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 20.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 21.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 22.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 23.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 24.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 25.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 26.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 27.998,
+          "vRmsKv": 199.62,
+          "iRmsA": 0.125,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 28.998,
+          "vRmsKv": 199.64,
+          "iRmsA": 0.089,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 29.998,
+          "vRmsKv": 199.2,
+          "iRmsA": 0.078,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 30.998,
+          "vRmsKv": 198.86,
+          "iRmsA": 0.068,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 31.998,
+          "vRmsKv": 198.86,
+          "iRmsA": 0.068,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 32.998,
+          "vRmsKv": 198.86,
+          "iRmsA": 0.068,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 33.998,
+          "vRmsKv": 198.86,
+          "iRmsA": 0.068,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 34.998,
+          "vRmsKv": 198.49,
+          "iRmsA": 0.057,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 35.998,
+          "vRmsKv": 198.15,
+          "iRmsA": 0.044,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 36.998,
+          "vRmsKv": 198.15,
+          "iRmsA": 0.044,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 37.998,
+          "vRmsKv": 198.15,
+          "iRmsA": 0.043,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 38.998,
+          "vRmsKv": 197.71,
+          "iRmsA": 0.022,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 39.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 40.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 41.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 42.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 43.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 44.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 45.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 47.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 48.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 50.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 51.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 52.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 54.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 55.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 57.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 58.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.998,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": true,
+          "viedTrip": false
+        }
+      ]
+    },
+    {
+      "id": "tud-reconnaissance",
+      "scenario": "Reconnaissance",
+      "sourceFile": "nmap_aggressive_rscad.csv",
+      "rawRowCount": 125000,
+      "points": [
+        {
+          "tSec": 3.331,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.664,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.997,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 13.33,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 16.662,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 19.995,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 23.328,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 26.661,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 29.994,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 33.326,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 36.659,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 39.992,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 43.325,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.658,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.99,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.323,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.656,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.989,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 63.322,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 66.654,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 69.987,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 73.32,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 76.653,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 79.986,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 83.318,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 86.651,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 89.984,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 93.317,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 96.65,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 99.982,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 103.315,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 106.648,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 109.981,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 113.314,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 116.646,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 119.979,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 123.312,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 126.645,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 129.978,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 133.31,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 136.643,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 139.976,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 143.309,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 146.642,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 149.974,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 153.307,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 156.64,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 159.973,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 163.306,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 166.638,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 169.971,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 173.304,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 176.637,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 179.97,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 183.302,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 186.635,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 189.968,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 193.301,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 196.634,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 199.966,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        }
+      ]
+    },
+    {
+      "id": "tud-resource-exhaustion",
+      "scenario": "Resource Exhaustion",
+      "sourceFile": "baseline_priority1_rscad.csv",
+      "rawRowCount": 37500,
+      "points": [
+        {
+          "tSec": 0.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 1.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 2.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 3.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 4.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 5.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 7.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 8.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 10.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 11.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 12.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 13.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 14.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 15.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 16.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 17.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 18.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 19.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 20.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 21.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 22.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 23.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 24.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 25.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 26.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 27.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 28.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 29.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 30.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 31.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 32.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 33.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 34.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 35.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 36.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 37.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 38.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 39.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 40.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 41.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 42.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 43.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 44.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 45.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 47.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 48.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 50.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 51.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 52.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 54.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 55.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 57.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.352,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 58.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.998,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        }
+      ]
+    },
+    {
+      "id": "tud-sv-injection",
+      "scenario": "SV Injection",
+      "sourceFile": "sv_injection_all_nines_during_normal_rscad.csv",
+      "rawRowCount": 62500,
+      "points": [
+        {
+          "tSec": 1.664,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 3.33,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 4.995,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 6.661,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 8.326,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 9.992,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 11.658,
+          "vRmsKv": 198,
+          "iRmsA": 0.179,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 13.323,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 14.989,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 16.654,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 18.32,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 19.986,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 21.651,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 23.317,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 24.982,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 26.648,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 28.314,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 29.979,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 31.645,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 33.31,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 34.976,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 36.642,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 38.307,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 39.973,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 41.638,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": true
+        },
+        {
+          "tSec": 43.304,
+          "vRmsKv": 197.56,
+          "iRmsA": 0,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 44.97,
+          "vRmsKv": 198.18,
+          "iRmsA": 0.22,
+          "cbClosed": false,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 46.635,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 48.301,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 49.966,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 51.632,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 53.298,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 54.963,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 56.629,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 58.294,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 59.96,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 61.626,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 63.291,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 64.957,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 66.622,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 68.288,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 69.954,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 71.619,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 73.285,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 74.95,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 76.616,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 78.282,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 79.947,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 81.613,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 83.278,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 84.944,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 86.61,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 88.275,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 89.941,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 91.606,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 93.272,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 94.938,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 96.603,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 98.269,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        },
+        {
+          "tSec": 99.934,
+          "vRmsKv": 199.19,
+          "iRmsA": 0.351,
+          "cbClosed": true,
+          "faultActive": false,
+          "iedTrip": false,
+          "viedTrip": false
+        }
+      ]
+    }
+  ]
+}

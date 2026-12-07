@@ -11,6 +11,25 @@ import {
   getInterpolatedHaiTelemetry,
   type MLThreatClassification,
 } from "@/lib/ml-anomaly-detector";
+import { evaluatePowerSectorPhysics, computePowerOutageCostM } from "@/sectors/power/physics";
+import type { PowerPhysicsState, SectorDomainTelemetry } from "@/sectors/types";
+import { evaluateWaterSectorPhysics } from "@/sectors/water/physics";
+import type { WaterThreeTruthsState } from "@/sectors/water/attack-primitives";
+import { evaluateOilGasSector } from "@/sectors/oil-gas/sector-engine";
+import { evaluateManufacturingSector } from "@/sectors/manufacturing/sector-engine";
+import { evaluatePortSector } from "@/sectors/port/sector-engine";
+import { evaluateSmartBuildingSector } from "@/sectors/smart-building/sector-engine";
+import { evaluateSmartCitySector } from "@/sectors/smart-city/sector-engine";
+import { SECTOR_ID_TO_CANONICAL } from "@/lib/simulation/dynamic-graph-builder";
+
+function normalizeNodeSet(set: Set<string>): Set<string> {
+  const out = new Set<string>(set);
+  for (const id of set) {
+    const canonical = SECTOR_ID_TO_CANONICAL[id];
+    if (canonical) out.add(canonical);
+  }
+  return out;
+}
 
 export type EventStatus =
   "EXECUTED" | "BLOCKED_AIRGAP" | "PREVENTED_UPSTREAM" | "PATCHED" | "PENDING";
@@ -59,7 +78,10 @@ export interface SimulationGraphState {
     isBearingAlarm: boolean;
     isPressureAlarm: boolean;
   };
+  powerPhysics?: PowerPhysicsState;
   waterPhysics?: WaterPhysicsState;
+  waterTruths?: WaterThreeTruthsState;
+  sectorTelemetry?: SectorDomainTelemetry;
 }
 
 export interface WaterPhysicsState {
@@ -178,6 +200,9 @@ export function evaluateSimulationState(params: {
   firstActionTime?: number | null;
   sector?: SectorId;
   totalTime?: number;
+  powerAttackId?: string;
+  waterAttackId?: string;
+  sectorAttackId?: string;
 }): SimulationGraphState {
   const {
     t,
@@ -192,6 +217,9 @@ export function evaluateSimulationState(params: {
     firstActionTime = null,
     sector = "power",
     totalTime = events.length ? events[events.length - 1].t + 60 : 9600,
+    powerAttackId,
+    waterAttackId,
+    sectorAttackId,
   } = params;
 
   const compromisedNodes = new Set<string>();
@@ -383,10 +411,14 @@ export function evaluateSimulationState(params: {
     }
   }
 
+  const normCompromised = normalizeNodeSet(compromisedNodes);
+  const normIsolated = normalizeNodeSet(isolatedNodes);
+  const normPatched = normalizeNodeSet(patchedNodes);
+
   const isPhysicalNodeCompromised =
     nodes.some((n) => n.ring >= 5 && compromisedNodes.has(n.id)) ||
-    compromisedNodes.has("cent") ||
-    compromisedNodes.has("brk");
+    normCompromised.has("cent") ||
+    normCompromised.has("brk");
 
   const anyControllerCompromised =
     nodes.some(
@@ -395,7 +427,7 @@ export function evaluateSimulationState(params: {
           n.kind.toLowerCase().includes("controller") ||
           n.kind.toLowerCase().includes("plc")) &&
         compromisedNodes.has(n.id),
-    ) || compromisedNodes.has("plc-3");
+    ) || normCompromised.has("plc-3");
 
   const isContained = (isolatedNodes.size > 0 || actCount > 0) && !isPhysicalNodeCompromised;
 
@@ -481,7 +513,7 @@ export function evaluateSimulationState(params: {
     // Physical layer completely protected!
     mw = 0;
     costM = 0.2 + compromisedNodes.size * 0.08;
-  } else if (compromisedNodes.has("cent") && !compromisedNodes.has("brk")) {
+  } else if (normCompromised.has("cent") && !normCompromised.has("brk")) {
     // Partial physical damage
     mw = 4;
     costM = 1.4;
@@ -490,6 +522,19 @@ export function evaluateSimulationState(params: {
     const penaltyReduction = actCount * 4 + isolatedNodes.size * 2;
     mw = Math.max(0, 14 - penaltyReduction);
     costM = Math.max(0.4, 4.1 - actCount * 1.1 - isolatedNodes.size * 0.4);
+  }
+
+  if (sector === "power") {
+    // Power-specific Value of Lost Load (VoLL) + Turbine/Substation Equipment Damage Economics
+    costM = computePowerOutageCostM({
+      mwShed: mw,
+      isGeneratorCompromised: normCompromised.has("cent") && !normIsolated.has("cent"),
+      isBreakerCompromised: normCompromised.has("brk") && !normIsolated.has("brk"),
+      outOfPhaseReclose: powerAttackId === "power-epic-aurora-reclose",
+      actCount,
+      isolatedCount: isolatedNodes.size,
+      compromisedCount: compromisedNodes.size,
+    });
   }
 
   const costFormatted = `$${costM.toFixed(1)}M`;
@@ -551,7 +596,6 @@ export function evaluateSimulationState(params: {
   }
 
   const phase = Math.min(1, t / totalTime);
-  const haiSample = getInterpolatedHaiTelemetry(phase);
 
   // Check active operator setpoint overrides
   let overrideFreq: number | null = null;
@@ -566,111 +610,163 @@ export function evaluateSimulationState(params: {
       overrideChlorine = ov.value;
   }
 
-  // Rotor Frequency (Hz): Nominal 50.0 Hz; Alarm > 52.5 Hz
-  const speedDrift = anyControllerCompromised ? phase * 2.8 * physicsMul : phase * 0.1 * physicsMul;
-  // Blend baseline frequency with HAI dataset curve or enforce setpoint override
-  let speedHz = haiSample.frequencyHz - 10.0 + Math.sin(t / 40) * 0.15 + speedDrift;
-  if (overrideFreq !== null) {
-    speedHz = overrideFreq + Math.sin(t / 40) * 0.05;
-  }
-
-  // Bearing Temperature (°C): Nominal 62.0 °C; Alarm > 95.0 °C
-  const anyActuatorCompromised =
-    nodes.some((n) => n.ring >= 5 && compromisedNodes.has(n.id)) || compromisedNodes.has("cent");
-  const bearingCompromised = anyActuatorCompromised || (anyControllerCompromised && phase > 0.6);
-  const bearingDrift = bearingCompromised ? phase * 42 * physicsMul : phase * 3 * physicsMul;
-  let bearingC = haiSample.temperatureC + 20.2 + bearingDrift + Math.sin(t / 12) * 0.8;
-  if (overrideBearing !== null) {
-    bearingC = overrideBearing + Math.sin(t / 12) * 0.2;
-  }
-
-  // Feeder Pressure (bar): Nominal 8.2 bar; Alarm < 7.0 bar
-  const anyBreakerOrPumpCompromised =
-    nodes.some(
-      (n) =>
-        (n.ring >= 4 ||
-          n.kind.toLowerCase().includes("pump") ||
-          n.kind.toLowerCase().includes("breaker")) &&
-        compromisedNodes.has(n.id),
-    ) ||
-    compromisedNodes.has("brk") ||
-    compromisedNodes.has("plc-7");
-  const pressureDrop = anyBreakerOrPumpCompromised
-    ? phase * 1.8 * physicsMul
-    : phase * 0.05 * physicsMul;
-  let pressure = haiSample.pressureBar + 5.72 - pressureDrop + Math.sin(t / 18) * 0.04;
-  if (overridePressure !== null) {
-    pressure = overridePressure + Math.sin(t / 18) * 0.02;
-  }
-
-  let chlorinePpm = sector === "water" ? haiSample.chlorinePpm : 2.0;
+  let speedHz = 50.0;
+  let bearingC = 62.0;
+  let pressure = 8.2;
+  let powerPhysics: PowerPhysicsState | undefined;
+  let chlorinePpm = 2.0;
   let waterPhysics: WaterPhysicsState | undefined;
+  let waterTruths: WaterThreeTruthsState | undefined;
+  const activeIdx = activeEvents.filter((e) => e.status !== "PENDING").length - 1;
+  const haiSample = sector === "power" ? null : getInterpolatedHaiTelemetry(phase);
+  let sectorTelemetry: SectorDomainTelemetry | undefined;
 
-  if (sector === "water") {
-    const dosingCompromised = compromisedNodes.has("plc-3") || compromisedNodes.has("cent");
-    const pumpCompromised = compromisedNodes.has("plc-7") || compromisedNodes.has("brk");
-    const sisDisarmed =
-      compromisedNodes.has("sis") && !isolatedNodes.has("sis") && !patchedNodes.has("sis");
-    const basinIsolated = isolatedNodes.has("plc-7") || isolatedNodes.has("brk");
-    const dosingMitigated =
-      isolatedNodes.has("plc-3") ||
-      isolatedNodes.has("cent") ||
-      patchedNodes.has("plc-3") ||
-      patchedNodes.has("cent");
+  if (sector === "oil-gas") {
+    sectorTelemetry = evaluateOilGasSector({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      actCount,
+      sectorAttackId,
+    });
+    costM = sectorTelemetry.costM;
+  } else if (sector === "manufacturing") {
+    sectorTelemetry = evaluateManufacturingSector({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      actCount,
+      sectorAttackId,
+    });
+    costM = sectorTelemetry.costM;
+  } else if (sector === "port") {
+    sectorTelemetry = evaluatePortSector({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      actCount,
+      sectorAttackId,
+    });
+    costM = sectorTelemetry.costM;
+  } else if (sector === "smart-building") {
+    sectorTelemetry = evaluateSmartBuildingSector({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      actCount,
+      sectorAttackId,
+    });
+    costM = sectorTelemetry.costM;
+  } else if (sector === "smart-city") {
+    sectorTelemetry = evaluateSmartCitySector({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      actCount,
+      sectorAttackId,
+    });
+    costM = sectorTelemetry.costM;
+  }
 
-    if (overrideChlorine !== null) {
-      chlorinePpm = overrideChlorine;
-    } else if (dosingCompromised && !dosingMitigated) {
-      chlorinePpm = haiSample.chlorinePpm + phase * 5.6 * physicsMul;
-    } else {
-      chlorinePpm = haiSample.chlorinePpm;
+  if (sector === "power") {
+    // Power sector: pure Power-native physics (no HAI boiler/water dataset blending)
+    powerPhysics = evaluatePowerSectorPhysics({
+      t,
+      totalTime,
+      activeIdx,
+      nodes,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      choices,
+      physicsMul,
+      controllerOverrides,
+      powerAttackId,
+    });
+    speedHz = powerPhysics.frequencyHz;
+    bearingC = powerPhysics.bearingTemperatureC;
+    pressure = powerPhysics.feederPressureBar;
+  } else if (haiSample) {
+    // Rotor Frequency (Hz): Nominal 50.0 Hz; Alarm > 52.5 Hz
+    const speedDrift = anyControllerCompromised
+      ? phase * 2.8 * physicsMul
+      : phase * 0.1 * physicsMul;
+    speedHz = haiSample.frequencyHz - 10.0 + Math.sin(t / 40) * 0.15 + speedDrift;
+    if (overrideFreq !== null) {
+      speedHz = overrideFreq + Math.sin(t / 40) * 0.05;
     }
 
-    const dosingValvePct =
-      overrideChlorine !== null
-        ? Math.max(0, Math.min(100, (overrideChlorine / 2.95) * 22.1))
-        : Math.max(0, Math.min(100, (chlorinePpm / 2.95) * 22.1));
+    // Bearing Temperature (°C): Nominal 62.0 °C; Alarm > 95.0 °C
+    const anyActuatorCompromised =
+      nodes.some((n) => n.ring >= 5 && compromisedNodes.has(n.id)) || normCompromised.has("cent");
+    const bearingCompromised = anyActuatorCompromised || (anyControllerCompromised && phase > 0.6);
+    const bearingDrift = bearingCompromised ? phase * 42 * physicsMul : phase * 3 * physicsMul;
+    bearingC = haiSample.temperatureC + 20.2 + bearingDrift + Math.sin(t / 12) * 0.8;
+    if (overrideBearing !== null) {
+      bearingC = overrideBearing + Math.sin(t / 12) * 0.2;
+    }
 
-    const intakeFlowM3h =
-      pumpCompromised && !basinIsolated ? Math.min(500, 299.0 + phase * 85.0 * physicsMul) : 299.0;
+    // Feeder Pressure (bar): Nominal 8.2 bar; Alarm < 7.0 bar
+    const anyBreakerOrPumpCompromised =
+      nodes.some(
+        (n) =>
+          (n.ring >= 4 ||
+            n.kind.toLowerCase().includes("pump") ||
+            n.kind.toLowerCase().includes("breaker")) &&
+          compromisedNodes.has(n.id),
+      ) ||
+      normCompromised.has("brk") ||
+      normCompromised.has("plc-7");
+    const pressureDrop = anyBreakerOrPumpCompromised
+      ? phase * 1.8 * physicsMul
+      : phase * 0.05 * physicsMul;
+    pressure = haiSample.pressureBar + 5.72 - pressureDrop + Math.sin(t / 18) * 0.04;
+    if (overridePressure !== null) {
+      pressure = overridePressure + Math.sin(t / 18) * 0.02;
+    }
 
-    const distributionFlowM3h = basinIsolated
-      ? 120.0
-      : pumpCompromised
-        ? Math.min(450, 292.5 + phase * 157.5 * physicsMul)
-        : 292.5;
+    chlorinePpm = sector === "water" ? haiSample.chlorinePpm : 2.0;
+  }
 
-    const settlingTankPct = Math.max(
-      10,
-      Math.min(98, 65.0 + (intakeFlowM3h - distributionFlowM3h) * 0.08),
-    );
-    const settlingTankM3 = (settlingTankPct / 100) * 2000;
-
-    // Grounded in HAI 23.05 pressureBar normalized to 3.80 bar municipal distribution scale
-    const haiBasePressure = Math.max(2.6, Math.min(4.4, haiSample.pressureBar + 2.76));
-    const distributionPressureBar =
-      overridePressure !== null
-        ? overridePressure
-        : basinIsolated
-          ? 2.45
-          : pumpCompromised
-            ? haiBasePressure + phase * 1.9 * physicsMul
-            : haiBasePressure;
-
-    waterPhysics = {
-      chlorinePpm,
-      dosingValvePct,
-      settlingTankPct,
-      settlingTankM3,
-      intakeFlowM3h,
-      distributionFlowM3h,
-      distributionPressureBar,
-      sisArmed: !sisDisarmed,
-      isChlorineAlarm: chlorinePpm > 4.0,
-      isValveAlarm: dosingValvePct > 50.0,
-      isPressureAlarm: distributionPressureBar > 5.5 || distributionPressureBar < 2.2,
-      isTankAlarm: settlingTankPct > 90.0 || settlingTankPct < 20.0,
-    };
+  if (sector === "water" && haiSample) {
+    const waterEval = evaluateWaterSectorPhysics({
+      t,
+      totalTime,
+      activeIdx,
+      compromisedNodes: normCompromised,
+      isolatedNodes: normIsolated,
+      patchedNodes: normPatched,
+      physicsMul,
+      controllerOverrides,
+      haiBaseline: {
+        chlorinePpm: haiSample.chlorinePpm,
+        pressureBar: haiSample.pressureBar,
+      },
+      waterAttackId,
+    });
+    chlorinePpm = waterEval.chlorinePpm;
+    waterPhysics = waterEval.waterPhysics;
+    waterTruths = waterEval.waterTruths;
   } else if (overrideChlorine !== null) {
     chlorinePpm = overrideChlorine;
   }
@@ -694,7 +790,7 @@ export function evaluateSimulationState(params: {
     mwShed: mw,
     costMillion: costM,
     costDollars: Math.round(costM * 1_000_000),
-    costFormatted,
+    costFormatted: `$${costM.toFixed(1)}M`,
     impactLabel: sectorImpact.label,
     impactFormatted,
     alarmsRaised,
@@ -714,10 +810,13 @@ export function evaluateSimulationState(params: {
       speedHz,
       bearingC,
       pressure,
-      isSpeedAlarm: speedHz >= 52.5,
-      isBearingAlarm: bearingC >= 95.0,
-      isPressureAlarm: pressure <= 7.0,
+      isSpeedAlarm: powerPhysics ? powerPhysics.isFrequencyAlarm : speedHz >= 52.5,
+      isBearingAlarm: powerPhysics ? powerPhysics.isBearingAlarm : bearingC >= 95.0,
+      isPressureAlarm: powerPhysics ? powerPhysics.isPressureAlarm : pressure <= 7.0,
     },
+    powerPhysics,
     waterPhysics,
+    waterTruths,
+    sectorTelemetry,
   };
 }

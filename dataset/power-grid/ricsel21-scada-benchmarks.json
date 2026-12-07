@@ -1,0 +1,118 @@
+{
+  "dataset": "RICSel21 IEC 60870-5-104 Power Grid SCADA Testbed",
+  "origin": "Swedish MSB / FOI RICS-el",
+  "scenarios": [
+    {
+      "id": "rics-baseline",
+      "scenario": "baseline",
+      "csvFileCount": 25,
+      "totalAsduEvents": 1640,
+      "avgInterArrivalSec": 18.24,
+      "maxInterArrivalSec": 888.064,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5001",
+        "M_DP_TB_1_Spont_5002",
+        "M_DP_TB_1_Spont_5003",
+        "M_ME_NA_1_Spont_10001",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10004"
+      ]
+    },
+    {
+      "id": "rics-s1-dos-drop-all",
+      "scenario": "S1_DoS_drop_all",
+      "csvFileCount": 14,
+      "totalAsduEvents": 492,
+      "avgInterArrivalSec": 29.702,
+      "maxInterArrivalSec": 1516.014,
+      "sampleAsduStreams": [
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10005",
+        "M_ME_NA_1_Spont_10010",
+        "M_ME_NA_1_Spont_10011",
+        "M_ME_NA_1_Spont_10012",
+        "M_ME_NA_1_Spont_10013"
+      ]
+    },
+    {
+      "id": "rics-s5-altered-sequencenumber",
+      "scenario": "S5_Altered_SequenceNumber",
+      "csvFileCount": 18,
+      "totalAsduEvents": 387,
+      "avgInterArrivalSec": 12.878,
+      "maxInterArrivalSec": 365.016,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5004",
+        "M_DP_TB_1_Spont_5005",
+        "M_DP_TB_1_Spont_5006",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10004",
+        "M_ME_NA_1_Spont_10005"
+      ]
+    },
+    {
+      "id": "rics-s6-altered-measurements1",
+      "scenario": "S6_Altered_measurements1",
+      "csvFileCount": 17,
+      "totalAsduEvents": 1302,
+      "avgInterArrivalSec": 19.201,
+      "maxInterArrivalSec": 1010.358,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5004",
+        "M_DP_TB_1_Spont_5005",
+        "M_DP_TB_1_Spont_5006",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10005",
+        "M_ME_NA_1_Spont_10010"
+      ]
+    },
+    {
+      "id": "rics-s6-altered-measurements2",
+      "scenario": "S6_Altered_measurements2",
+      "csvFileCount": 16,
+      "totalAsduEvents": 1256,
+      "avgInterArrivalSec": 18.879,
+      "maxInterArrivalSec": 1045.42,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5004",
+        "M_DP_TB_1_Spont_5005",
+        "M_DP_TB_1_Spont_5006",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10005",
+        "M_ME_NA_1_Spont_10010"
+      ]
+    },
+    {
+      "id": "rics-s7-altered-timetags-unlabeled",
+      "scenario": "S7_Altered_TimeTags_unlabeled",
+      "csvFileCount": 25,
+      "totalAsduEvents": 1580,
+      "avgInterArrivalSec": 18.693,
+      "maxInterArrivalSec": 715.673,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5001",
+        "M_DP_TB_1_Spont_5002",
+        "M_DP_TB_1_Spont_5003",
+        "M_ME_NA_1_Spont_10001",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10004"
+      ]
+    },
+    {
+      "id": "rics-s8-altered-breaker-ioas",
+      "scenario": "S8_Altered_Breaker_IOAs",
+      "csvFileCount": 18,
+      "totalAsduEvents": 1317,
+      "avgInterArrivalSec": 20.383,
+      "maxInterArrivalSec": 1095.235,
+      "sampleAsduStreams": [
+        "M_DP_TB_1_Spont_5004",
+        "M_DP_TB_1_Spont_5005",
+        "M_DP_TB_1_Spont_5006",
+        "M_ME_NA_1_Spont_10001",
+        "M_ME_NA_1_Spont_10002",
+        "M_ME_NA_1_Spont_10004"
+      ]
+    }
+  ]
+}

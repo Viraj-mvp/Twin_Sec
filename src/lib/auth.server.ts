@@ -4,12 +4,16 @@ import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/serve
 import { db, schema } from "./db";
 import { eq, and, gt, lt } from "drizzle-orm";
 
-const SESSION_SECRET = process.env.SESSION_SECRET || "twinsec-cyber-range-default-hmac-key-2026";
-if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
-  console.warn(
-    "[SECURITY WARNING] SESSION_SECRET is not configured in production environment. Using default fallback key. Please define SESSION_SECRET in production deployment.",
+const ENV_SESSION_SECRET = process.env.SESSION_SECRET?.trim();
+if (
+  process.env.NODE_ENV === "production" &&
+  (!ENV_SESSION_SECRET || ENV_SESSION_SECRET.length < 32)
+) {
+  throw new Error(
+    "[SECURITY] SESSION_SECRET must be configured (at least 32 characters) in production.",
   );
 }
+const SESSION_SECRET = ENV_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 
 function signSessionToken(token: string): string {
   const hmac = crypto.createHmac("sha256", SESSION_SECRET).update(token).digest("base64url");

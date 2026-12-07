@@ -92,6 +92,11 @@ import {
   playBreakerTripAlert,
 } from "@/lib/sound-engine";
 import { getHistoricalAttackById } from "@/data/historical-attacks";
+import { buildDynamicSectorGraph } from "@/lib/simulation/dynamic-graph-builder";
+import { loadSectorModule } from "@/sectors/registry";
+import type { SectorModule } from "@/sectors/types";
+import { TelemetryGauge } from "@/components/ui/telemetry-gauge";
+import { downloadBlobFile } from "@/lib/utils";
 
 const SECTOR_IDS = [
   "power",
@@ -667,6 +672,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "oil-gas": {
     nodeOverrides: {
+      "ews-04": {
+        label: "ENG-DELTAV",
+        kind: "DeltaV Eng. Station",
+        vendor: "EMERSON DeltaV",
+        affects: ["Loop config", "SIS engineering"],
+      },
+      hist: {
+        label: "REF-HIST",
+        kind: "Refinery Historian",
+        vendor: "AVEVA PI System",
+        affects: ["Pressure trends", "Batch logs"],
+      },
+      "hmi-11": {
+        label: "OPS-CENTUM",
+        kind: "DCS Ops Console",
+        vendor: "YOKOGAWA CENTUM VP",
+        affects: ["Anti-surge HMI", "Flare control"],
+      },
+      "switch-a": {
+        label: "OT-SW-OG",
+        kind: "Refinery OT Switch",
+        vendor: "CISCO IE-4000",
+        affects: ["DCS-to-PLC", "SIS trunk"],
+      },
       "plc-3": {
         label: "PLC-COMP",
         kind: "Compressor Controller",
@@ -848,6 +877,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   manufacturing: {
     nodeOverrides: {
+      "ews-04": {
+        label: "MES-DEV",
+        kind: "MES Dev Station",
+        vendor: "SIEMENS Opcenter",
+        affects: ["Recipe deploy", "Line config"],
+      },
+      hist: {
+        label: "QA-DB",
+        kind: "Quality Historian",
+        vendor: "SQL / QMS",
+        affects: ["Defect logs", "Model weights"],
+      },
+      "hmi-11": {
+        label: "LINE-HMI",
+        kind: "Line Ops Console",
+        vendor: "ROCKWELL PanelView",
+        affects: ["Cell override", "Reject audit"],
+      },
+      "switch-a": {
+        label: "PN-SW1",
+        kind: "PROFINET Switch",
+        vendor: "SIEMENS SCALANCE",
+        affects: ["Vision-to-PLC", "Robot I/O"],
+      },
       "plc-3": {
         label: "VIS-CTL",
         kind: "Vision Controller",
@@ -1020,6 +1073,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   port: {
     nodeOverrides: {
+      "ews-04": {
+        label: "PORT-WEB",
+        kind: "Agent Web Portal",
+        vendor: "NAVIS / EDI GW",
+        affects: ["Booking portal", "TOS ingress"],
+      },
+      hist: {
+        label: "EDI-HIST",
+        kind: "EDIFACT Historian",
+        vendor: "BAPLIE / COARRI",
+        affects: ["Manifest archive", "Hazmat log"],
+      },
+      "hmi-11": {
+        label: "YARD-CTL",
+        kind: "Yard Ops Console",
+        vendor: "NAVIS N4 Client",
+        affects: ["Slot override", "Reefer alerts"],
+      },
+      "switch-a": {
+        label: "PORT-SW1",
+        kind: "Terminal OT Switch",
+        vendor: "MOXA EDS-G512",
+        affects: ["Crane fiber", "Reefer telemetry"],
+      },
       "plc-3": {
         label: "TOS-API",
         kind: "Terminal Ops API",
@@ -1192,6 +1269,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "smart-building": {
     nodeOverrides: {
+      "ews-04": {
+        label: "BMS-JUMP",
+        kind: "Vendor Jump-Host",
+        vendor: "TRIDIUM Niagara 4",
+        affects: ["Campus BMS", "Remote maint"],
+      },
+      hist: {
+        label: "BMS-HIST",
+        kind: "BACnet Historian",
+        vendor: "SIEMENS Desigo CC",
+        affects: ["Trend logs", "Zone alarms"],
+      },
+      "hmi-11": {
+        label: "FAC-HMI",
+        kind: "Facility Ops Console",
+        vendor: "SIEMENS Desigo",
+        affects: ["AHU schedules", "Door overrides"],
+      },
+      "switch-a": {
+        label: "BAC-SW1",
+        kind: "BACnet/IP Switch",
+        vendor: "CISCO Catalyst IE",
+        affects: ["HVAC-to-ACS", "Fire interlock"],
+      },
       "plc-3": {
         label: "BMS-HVAC",
         kind: "BMS Controller",
@@ -1370,6 +1471,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "smart-city": {
     nodeOverrides: {
+      "ews-04": {
+        label: "ITS-ENG",
+        kind: "Contractor VPN/Eng",
+        vendor: "ECONOLITE Centracs",
+        affects: ["Signal plans", "NTCIP push"],
+      },
+      hist: {
+        label: "AVL-HIST",
+        kind: "NTCIP/AVL Historian",
+        vendor: "CENTRACS DB",
+        affects: ["Phase logs", "EMS AVL feed"],
+      },
+      "hmi-11": {
+        label: "TMC-HMI",
+        kind: "Traffic Mgmt Console",
+        vendor: "ECONOLITE TMC",
+        affects: ["Corridor timing", "VMS signs"],
+      },
+      "switch-a": {
+        label: "ITS-SW1",
+        kind: "Roadside Fiber Switch",
+        vendor: "RUGGEDCOM RSG",
+        affects: ["Intersection ring", "Preemption"],
+      },
       "plc-3": {
         label: "TSC-CTL",
         kind: "Traffic Signal Ctrl",
@@ -1545,10 +1670,9 @@ const SCENARIOS: Record<SectorId, Scenario> = {
   },
 };
 
-function getScenarioAssets(sector: SectorId, attackId?: string) {
+function getScenarioAssets(sector: SectorId, attackId?: string, sectorAttackId?: string) {
   let nodes = DEFAULT_NODES.map((n) => ({ ...n }));
   let events = DEFAULT_EVENTS.map((e) => ({ ...e }));
-  const edges = DEFAULT_EDGES.map((e) => ({ ...e }));
   let decisions = DEFAULT_DECISIONS.map((d) => ({
     ...d,
     options: d.options.map((o) => ({ ...o })),
@@ -1660,9 +1784,25 @@ function getScenarioAssets(sector: SectorId, attackId?: string) {
     }
   }
 
-  const lastEvent = events && events.length > 0 ? events[events.length - 1] : null;
+  const dynamicGraph = buildDynamicSectorGraph({
+    sector,
+    baseNodes: nodes,
+    baseEvents: events,
+    baseDecisions: decisions,
+    sectorAttackId,
+    historicalAttackId: attackId,
+  });
+
+  const lastEvent =
+    dynamicGraph.events.length > 0 ? dynamicGraph.events[dynamicGraph.events.length - 1] : null;
   const total = (lastEvent?.t ?? 900) + 60;
-  return { nodes, events, edges, decisions, total };
+  return {
+    nodes: dynamicGraph.nodes,
+    events: dynamicGraph.events,
+    edges: dynamicGraph.edges,
+    decisions: dynamicGraph.decisions,
+    total,
+  };
 }
 
 const sevColor = (s: Severity) =>
@@ -1808,6 +1948,16 @@ function SimulationPage() {
     search.sector && (SECTOR_IDS as readonly string[]).includes(search.sector)
       ? (search.sector as SectorId)
       : (prefs?.defaultSector as SectorId) || "power";
+  const [powerAttackId, setPowerAttackId] = useState<string>("power-ukraine-industroyer");
+  const [waterAttackId, setWaterAttackId] = useState<string>("water-oldsmar-remote");
+  const [sectorAttackIds, setSectorAttackIds] = useState<Partial<Record<SectorId, string>>>({});
+  const activeSectorAttackId =
+    sector === "power"
+      ? powerAttackId
+      : sector === "water"
+        ? waterAttackId
+        : sectorAttackIds[sector];
+
   const activeHistoricalAttack = useMemo(
     () => (search.attack ? getHistoricalAttackById(sector, search.attack) : undefined),
     [sector, search.attack],
@@ -1818,11 +1968,30 @@ function SimulationPage() {
     edges: EDGES,
     decisions: DECISIONS,
     total: TOTAL,
-  } = useMemo(() => getScenarioAssets(sector, search.attack), [sector, search.attack]);
+  } = useMemo(
+    () => getScenarioAssets(sector, search.attack, activeSectorAttackId),
+    [sector, search.attack, activeSectorAttackId],
+  );
 
   const [controllerOverrides, setControllerOverrides] = useState<
     Record<string, { param: string; value: number }>
   >({});
+  const [sectorModule, setSectorModule] = useState<SectorModule | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSectorModule(sector)
+      .then((mod) => {
+        if (!cancelled) setSectorModule(mod);
+      })
+      .catch((err) => {
+        log.error("Failed to dynamically load sector module:", err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sector]);
+
   const exercise = EXERCISES[sector] || EXERCISES.power;
   const baseScenario = useMemo(() => getAttackScenario(sector || "power"), [sector]);
   const currentScenario = useMemo(() => {
@@ -2200,6 +2369,9 @@ function SimulationPage() {
       sector,
       totalTime: TOTAL,
       controllerOverrides,
+      powerAttackId,
+      waterAttackId,
+      sectorAttackId: sectorAttackIds[sector],
     });
   }, [
     t,
@@ -2214,6 +2386,9 @@ function SimulationPage() {
     DECISIONS,
     TOTAL,
     controllerOverrides,
+    powerAttackId,
+    waterAttackId,
+    sectorAttackIds,
   ]);
 
   const compromisedNodes = graphState.compromisedNodes;
@@ -3261,16 +3436,7 @@ function SimulationPage() {
 
       const filename = `twinsec-dossier-HW-${outcome.dossierId}.pdf`;
       try {
-        const blob = pdf.output("blob");
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        link.rel = "noopener";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+        downloadBlobFile(pdf.output("blob"), filename, "application/pdf");
       } catch {
         pdf.save(filename);
       }
@@ -3594,75 +3760,54 @@ function SimulationPage() {
           id="snapshot-frame"
           className="relative z-10 border-t border-rule bg-background/95 backdrop-blur-sm px-5 sm:px-6 lg:px-10 py-4 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center"
         >
-          {/* Col 1: Real-time Physics Telemetry Gauges (md:col-span-5) */}
-          {sector === "water" && graphState.waterPhysics ? (
-            <div className="md:col-span-5 space-y-2.5 border-r-0 md:border-r border-rule pr-0 md:pr-4">
-              <div className="grid grid-cols-3 gap-3">
-                <Gauge
-                  label="CHLORINE"
-                  unit="ppm"
-                  value={graphState.waterPhysics.chlorinePpm}
-                  min={0}
-                  max={10}
-                  crit={4.0}
-                />
-                <Gauge
-                  label="DOSE VALVE"
-                  unit="%"
-                  value={graphState.waterPhysics.dosingValvePct}
-                  min={0}
-                  max={100}
-                  crit={50}
-                />
-                <Gauge
-                  label="DIST PRESS"
-                  unit="bar"
-                  value={graphState.waterPhysics.distributionPressureBar}
-                  min={1}
-                  max={7}
-                  crit={5.5}
-                />
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-rule/60 font-mono text-[10px]">
-                <div className="bg-card/60 border border-rule px-2 py-1">
-                  <span className="text-foreground/50 block text-[8px]">TANK LEVEL</span>
-                  <span
-                    className={`font-bold tabular-nums ${
-                      graphState.waterPhysics.isTankAlarm ? "text-danger" : "text-foreground"
-                    }`}
-                  >
-                    {graphState.waterPhysics.settlingTankPct.toFixed(1)}%
-                  </span>
-                </div>
-                <div className="bg-card/60 border border-rule px-2 py-1">
-                  <span className="text-foreground/50 block text-[8px]">INTAKE FLOW</span>
-                  <span className="font-bold tabular-nums text-foreground">
-                    {graphState.waterPhysics.intakeFlowM3h.toFixed(0)} m³/h
-                  </span>
-                </div>
-                <div className="bg-card/60 border border-rule px-2 py-1">
-                  <span className="text-foreground/50 block text-[8px]">DIST FLOW</span>
-                  <span className="font-bold tabular-nums text-foreground">
-                    {graphState.waterPhysics.distributionFlowM3h.toFixed(0)} m³/h
-                  </span>
-                </div>
-                <div className="bg-card/60 border border-rule px-2 py-1">
-                  <span className="text-foreground/50 block text-[8px]">SIS-CL2</span>
-                  <span
-                    className={`font-bold ${
-                      graphState.waterPhysics.sisArmed ? "text-accent" : "text-danger animate-pulse"
-                    }`}
-                  >
-                    {graphState.waterPhysics.sisArmed ? "ARMED" : "DISARMED"}
-                  </span>
-                </div>
-              </div>
-            </div>
+          {/* Col 1: Dynamically Loaded Sector-Specific Telemetry Cards (md:col-span-5) */}
+          {sectorModule?.TelemetryCards ? (
+            <sectorModule.TelemetryCards
+              graphState={graphState}
+              totalTime={TOTAL}
+              compromisedNodes={graphState.compromisedNodes}
+              isolatedNodes={isolatedNodes}
+              patchedNodes={patchedNodes}
+              controllerOverrides={controllerOverrides}
+              powerAttackId={powerAttackId}
+              onSelectPowerAttack={setPowerAttackId}
+              waterAttackId={waterAttackId}
+              onSelectWaterAttack={setWaterAttackId}
+              sectorAttackId={sectorAttackIds[sector]}
+              onSelectSectorAttack={(id) =>
+                setSectorAttackIds((prev) => ({ ...prev, [sector]: id }))
+              }
+            />
           ) : (
             <div className="md:col-span-5 grid grid-cols-3 gap-3 border-r-0 md:border-r border-rule pr-0 md:pr-4">
-              <Gauge label="ROTOR" unit="Hz" value={speedHz} min={48} max={54} crit={52.5} />
-              <Gauge label="BEARING" unit="°C" value={bearingC} min={50} max={120} crit={95} />
-              <Gauge label="FEEDER" unit="bar" value={pressure} min={6} max={9} crit={7} invert />
+              <TelemetryGauge
+                label="ROTOR"
+                unit="Hz"
+                value={speedHz}
+                min={48}
+                max={54}
+                crit={52.5}
+                decimals={1}
+              />
+              <TelemetryGauge
+                label="BEARING"
+                unit="°C"
+                value={bearingC}
+                min={50}
+                max={120}
+                crit={95}
+                decimals={1}
+              />
+              <TelemetryGauge
+                label="FEEDER"
+                unit="bar"
+                value={pressure}
+                min={6}
+                max={9}
+                crit={7}
+                invert
+                decimals={1}
+              />
             </div>
           )}
 
@@ -3999,7 +4144,7 @@ function SimulationPage() {
                       : "bg-background text-foreground/80 border-rule hover:border-accent"
                   }`}
                 >
-                  [03] HAICON 23.05 SENSOR DRIFT
+                  {sectorModule?.benchmarkTabLabel || "[03] HAICON 23.05 SENSOR DRIFT"}
                 </button>
                 <button
                   type="button"
@@ -4164,29 +4309,61 @@ function SimulationPage() {
                 </div>
               )}
 
-              {/* Tab 2: Real HAI Continuous Telemetry Replay & ML Ground-Truth Evaluation */}
+              {/* Tab 2: Sector-Specific Empirical Benchmark Replay */}
               {intelTab === "hai" && (
                 <div className="animate-fade-in flex justify-center">
-                  <HaiReplayPanel
-                    onClose={() => setIntelTab("packets")}
-                    sector={sector}
-                    t={t}
-                    totalTime={TOTAL}
-                    activeIdx={activeIdx}
-                    activeEvent={activeIdx >= 0 ? EVENTS[activeIdx] : null}
-                    isolatedNodes={isolatedNodes}
-                    patchedNodes={patchedNodes}
-                    compromisedNodes={compromisedNodes}
-                    choices={choices}
-                    onApplyAdvisory={(adv) => {
-                      setShareToast(`[ADVISORY APPLIED]: ${adv.incidentId}`);
-                      setTerminalLogs((prev) => [
-                        ...prev,
-                        `[+] ADVISORY APPLIED: ${adv.summary}`,
-                        `[*] MITRE Technique: ${adv.primaryTechnique?.name || "ICS Manipulation"}`,
-                      ]);
-                    }}
-                  />
+                  {sectorModule?.BenchmarkPanel ? (
+                    <sectorModule.BenchmarkPanel
+                      onClose={() => setIntelTab("packets")}
+                      sector={sector}
+                      t={t}
+                      totalTime={TOTAL}
+                      activeIdx={activeIdx}
+                      activeEvent={activeIdx >= 0 ? EVENTS[activeIdx] : null}
+                      isolatedNodes={isolatedNodes}
+                      patchedNodes={patchedNodes}
+                      compromisedNodes={compromisedNodes}
+                      choices={choices}
+                      graphState={graphState}
+                      controllerOverrides={controllerOverrides}
+                      powerAttackId={powerAttackId}
+                      onSelectPowerAttack={setPowerAttackId}
+                      waterAttackId={waterAttackId}
+                      sectorAttackId={sectorAttackIds[sector]}
+                      onSelectSectorAttack={(id) =>
+                        setSectorAttackIds((prev) => ({ ...prev, [sector]: id }))
+                      }
+                      onApplyAdvisory={(adv) => {
+                        setShareToast(`[ADVISORY APPLIED]: ${adv.incidentId}`);
+                        setTerminalLogs((prev) => [
+                          ...prev,
+                          `[+] ADVISORY APPLIED: ${adv.summary}`,
+                          `[*] MITRE Technique: ${adv.primaryTechnique?.name || "ICS Manipulation"}`,
+                        ]);
+                      }}
+                    />
+                  ) : (
+                    <HaiReplayPanel
+                      onClose={() => setIntelTab("packets")}
+                      sector={sector}
+                      t={t}
+                      totalTime={TOTAL}
+                      activeIdx={activeIdx}
+                      activeEvent={activeIdx >= 0 ? EVENTS[activeIdx] : null}
+                      isolatedNodes={isolatedNodes}
+                      patchedNodes={patchedNodes}
+                      compromisedNodes={compromisedNodes}
+                      choices={choices}
+                      onApplyAdvisory={(adv) => {
+                        setShareToast(`[ADVISORY APPLIED]: ${adv.incidentId}`);
+                        setTerminalLogs((prev) => [
+                          ...prev,
+                          `[+] ADVISORY APPLIED: ${adv.summary}`,
+                          `[*] MITRE Technique: ${adv.primaryTechnique?.name || "ICS Manipulation"}`,
+                        ]);
+                      }}
+                    />
+                  )}
                 </div>
               )}
 
@@ -5326,47 +5503,6 @@ function Row({ k, v }: { k: string; v: string }) {
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 items-baseline">
       <span className="text-foreground/40">{k}</span>
       <span className="text-right truncate">{v}</span>
-    </div>
-  );
-}
-
-function Gauge({
-  label,
-  unit,
-  value,
-  min,
-  max,
-  crit,
-  invert,
-}: {
-  label: string;
-  unit: string;
-  value: number;
-  min: number;
-  max: number;
-  crit: number;
-  invert?: boolean;
-}) {
-  const pct = Math.max(0, Math.min(1, (value - min) / (max - min)));
-  const danger = invert ? value < crit : value > crit;
-  return (
-    <div>
-      <div className="flex justify-between mono-label">
-        <span>{label}</span>
-        <span className={`tabular-nums ${danger ? "text-danger" : "text-foreground"}`}>
-          {value.toFixed(1)} <span className="text-foreground/40">{unit}</span>
-        </span>
-      </div>
-      <div className="mt-2 h-1.5 bg-muted relative">
-        <div
-          className={`h-full ${danger ? "bg-danger" : "bg-accent"} transition-all`}
-          style={{ width: `${pct * 100}%` }}
-        />
-        <div
-          className="absolute top-0 bottom-0 w-px bg-foreground/60"
-          style={{ left: `${((crit - min) / (max - min)) * 100}%` }}
-        />
-      </div>
     </div>
   );
 }

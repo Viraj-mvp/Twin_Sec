@@ -269,7 +269,7 @@ const DEFAULT_EVENTS: readonly Event[] = [
     tag: "CONSEQUENCE",
     node: "brk",
     title: "Breaker 33-B latched",
-    desc: "Cascading isolation. 14 MW load shed. Downstream pressure loss in feeder loop.",
+    desc: "Cascading isolation. 14 MW load shed. 330kV substation feeder bus de-energized.",
     sev: "CRITICAL",
     mitreId: "T0879",
   },
@@ -353,8 +353,85 @@ type Scenario = {
   decisions?: readonly Decision[];
 };
 
-const SCENARIOS: Record<SectorId, Scenario> = {
-  power: { nodeOverrides: {}, events: DEFAULT_EVENTS, decisions: DEFAULT_DECISIONS },
+export const SCENARIOS: Record<SectorId, Scenario> = {
+  power: {
+    nodeOverrides: {
+      "ews-04": {
+        label: "EWS-SUB",
+        kind: "Protection Eng. WS",
+        vendor: "SIEMENS DIGSI 5 / PCM600",
+        firmware: "v9.40-SCL",
+        exposure: "IT/L4",
+        affects: ["IEC-61850 SCL files", "IED protection settings"],
+      },
+      hist: {
+        label: "EMS-PDC",
+        kind: "EMS / PMU Historian",
+        vendor: "OSISOFT PI / IEEE C37.118",
+        firmware: "3.4.420.X",
+        exposure: "DMZ/L3.5",
+        affects: ["Synchrophasor logs", "SCADA telemetry trends"],
+      },
+      "hmi-11": {
+        label: "SCADA-EMS",
+        kind: "Control Center EMS",
+        vendor: "GE iFIX / IEC-104 Master",
+        firmware: "2022-R1",
+        exposure: "OT/L2",
+        affects: ["Substation mimic", "Breaker & AVR dispatch"],
+      },
+      "switch-a": {
+        label: "PRP-SW1",
+        kind: "Substation PRP Switch",
+        vendor: "HIRSCHMANN RSP-25",
+        firmware: "9.1.04",
+        exposure: "OT/L2",
+        affects: ["VLAN IEC-61850 GOOSE", "VLAN IEC-104"],
+      },
+      "plc-3": {
+        label: "GOV-PLC3",
+        kind: "Turbine Governor & AVR",
+        vendor: "SIEMENS SPPA-T3000",
+        firmware: "4.2.11-rc3",
+        exposure: "OT/L1",
+        affects: ["Generator GEN-14MW", "Steam valve & excitation AVR"],
+      },
+      "plc-7": {
+        label: "IED-REL7",
+        kind: "Distance Protection IED",
+        vendor: "SEL-421 / ABB REL670",
+        firmware: "R2.2.4",
+        exposure: "OT/L1",
+        affects: ["HV Breaker BRK-33B", "GOOSE trip & synchrocheck"],
+      },
+      sis: {
+        label: "SIS-UFLS",
+        kind: "UFLS & Overspeed SIS",
+        vendor: "HIMA HIMax / TRICONEX",
+        firmware: "X-CPU 01 7.0",
+        exposure: "SIS/L1",
+        affects: ["53.2 Hz overspeed trip", "Under-frequency load shed"],
+      },
+      cent: {
+        label: "GEN-14MW",
+        kind: "Synchronous Generator",
+        vendor: "SIEMENS SGT-400 14MW",
+        firmware: "—",
+        exposure: "PHYSICAL/L0",
+        affects: ["50.0 Hz rotor bus", "330kV step-up transformer"],
+      },
+      brk: {
+        label: "BRK-33B",
+        kind: "HV SF6 Circuit Breaker",
+        vendor: "ABB LTB 330kV SF6",
+        firmware: "—",
+        exposure: "PHYSICAL/L0",
+        affects: ["Sector-9 330kV feeder", "14 MW Hospital Ring"],
+      },
+    },
+    events: DEFAULT_EVENTS,
+    decisions: DEFAULT_DECISIONS,
+  },
 
   water: {
     nodeOverrides: {
@@ -542,6 +619,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "oil-gas": {
     nodeOverrides: {
+      "ews-04": {
+        label: "ENG-DELTAV",
+        kind: "DeltaV Eng. Station",
+        vendor: "EMERSON DeltaV",
+        affects: ["Loop config", "SIS engineering"],
+      },
+      hist: {
+        label: "REF-HIST",
+        kind: "Refinery Historian",
+        vendor: "AVEVA PI System",
+        affects: ["Pressure trends", "Batch logs"],
+      },
+      "hmi-11": {
+        label: "OPS-CENTUM",
+        kind: "DCS Ops Console",
+        vendor: "YOKOGAWA CENTUM VP",
+        affects: ["Anti-surge HMI", "Flare control"],
+      },
+      "switch-a": {
+        label: "OT-SW-OG",
+        kind: "Refinery OT Switch",
+        vendor: "CISCO IE-4000",
+        affects: ["DCS-to-PLC", "SIS trunk"],
+      },
       "plc-3": {
         label: "PLC-COMP",
         kind: "Compressor Controller",
@@ -723,6 +824,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   manufacturing: {
     nodeOverrides: {
+      "ews-04": {
+        label: "MES-DEV",
+        kind: "MES Dev Station",
+        vendor: "SIEMENS Opcenter",
+        affects: ["Recipe deploy", "Line config"],
+      },
+      hist: {
+        label: "QA-DB",
+        kind: "Quality Historian",
+        vendor: "SQL / QMS",
+        affects: ["Defect logs", "Model weights"],
+      },
+      "hmi-11": {
+        label: "LINE-HMI",
+        kind: "Line Ops Console",
+        vendor: "ROCKWELL PanelView",
+        affects: ["Cell override", "Reject audit"],
+      },
+      "switch-a": {
+        label: "PN-SW1",
+        kind: "PROFINET Switch",
+        vendor: "SIEMENS SCALANCE",
+        affects: ["Vision-to-PLC", "Robot I/O"],
+      },
       "plc-3": {
         label: "VIS-CTL",
         kind: "Vision Controller",
@@ -895,6 +1020,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   port: {
     nodeOverrides: {
+      "ews-04": {
+        label: "PORT-WEB",
+        kind: "Agent Web Portal",
+        vendor: "NAVIS / EDI GW",
+        affects: ["Booking portal", "TOS ingress"],
+      },
+      hist: {
+        label: "EDI-HIST",
+        kind: "EDIFACT Historian",
+        vendor: "BAPLIE / COARRI",
+        affects: ["Manifest archive", "Hazmat log"],
+      },
+      "hmi-11": {
+        label: "YARD-CTL",
+        kind: "Yard Ops Console",
+        vendor: "NAVIS N4 Client",
+        affects: ["Slot override", "Reefer alerts"],
+      },
+      "switch-a": {
+        label: "PORT-SW1",
+        kind: "Terminal OT Switch",
+        vendor: "MOXA EDS-G512",
+        affects: ["Crane fiber", "Reefer telemetry"],
+      },
       "plc-3": {
         label: "TOS-API",
         kind: "Terminal Ops API",
@@ -1067,6 +1216,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "smart-building": {
     nodeOverrides: {
+      "ews-04": {
+        label: "BMS-JUMP",
+        kind: "Vendor Jump-Host",
+        vendor: "TRIDIUM Niagara 4",
+        affects: ["Campus BMS", "Remote maint"],
+      },
+      hist: {
+        label: "BMS-HIST",
+        kind: "BACnet Historian",
+        vendor: "SIEMENS Desigo CC",
+        affects: ["Trend logs", "Zone alarms"],
+      },
+      "hmi-11": {
+        label: "FAC-HMI",
+        kind: "Facility Ops Console",
+        vendor: "SIEMENS Desigo",
+        affects: ["AHU schedules", "Door overrides"],
+      },
+      "switch-a": {
+        label: "BAC-SW1",
+        kind: "BACnet/IP Switch",
+        vendor: "CISCO Catalyst IE",
+        affects: ["HVAC-to-ACS", "Fire interlock"],
+      },
       "plc-3": {
         label: "BMS-HVAC",
         kind: "BMS Controller",
@@ -1245,6 +1418,30 @@ const SCENARIOS: Record<SectorId, Scenario> = {
 
   "smart-city": {
     nodeOverrides: {
+      "ews-04": {
+        label: "ITS-ENG",
+        kind: "Contractor VPN/Eng",
+        vendor: "ECONOLITE Centracs",
+        affects: ["Signal plans", "NTCIP push"],
+      },
+      hist: {
+        label: "AVL-HIST",
+        kind: "NTCIP/AVL Historian",
+        vendor: "CENTRACS DB",
+        affects: ["Phase logs", "EMS AVL feed"],
+      },
+      "hmi-11": {
+        label: "TMC-HMI",
+        kind: "Traffic Mgmt Console",
+        vendor: "ECONOLITE TMC",
+        affects: ["Corridor timing", "VMS signs"],
+      },
+      "switch-a": {
+        label: "ITS-SW1",
+        kind: "Roadside Fiber Switch",
+        vendor: "RUGGEDCOM RSG",
+        affects: ["Intersection ring", "Preemption"],
+      },
       "plc-3": {
         label: "TSC-CTL",
         kind: "Traffic Signal Ctrl",

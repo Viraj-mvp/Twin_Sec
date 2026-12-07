@@ -43,9 +43,11 @@ export interface WaterTreatmentState {
   distributionFlowRate: number; // m³/h
   distributionPressure: number; // bar
 
-  // Process Health
+  // Process Health & Equipment Wear
   processTemperature: number; // °C (ambient, slow-changing)
-  pH: number; // pH units (6.5 – 8.5 normal)
+  pH: number; // pH units (6.5 – 8.5 normal; shifts causally with NaOCl dosing)
+  pumpStress: number; // 0 – 100 % mechanical/cavitation dry-run stress
+  equipmentState: "NOMINAL" | "DEGRADED" | "TRIPPED";
 }
 
 // ─── Process Parameters (HAI-calibrated) ─────────────────────────
@@ -125,6 +127,8 @@ export class WaterTreatmentProcess {
       distributionPressure: P.distNominalPressure,
       processTemperature: P.ambientTemperature,
       pH: P.nominalPH,
+      pumpStress: 0,
+      equipmentState: "NOMINAL",
     };
   }
 
@@ -214,10 +218,31 @@ export class WaterTreatmentProcess {
     s.distributionPressure = P.distMaxPressure * speedFraction * (1 - 0.3 * flowFraction);
     s.distributionPressure = Math.max(0, s.distributionPressure);
 
-    // ─── 7. TEMPERATURE (slow ambient drift) ─────────────────
-    // Temperature is nearly constant — drifts very slowly
-    // Kept for sensor completeness, not a control variable
-    // No causal driver — it's environmental
+    // ─── 7. TEMPERATURE, CAUSAL pH & PUMP DRY-RUN STRESS ─────
+    const chlorineDeltaFromNominal = s.chlorineConcentration - P.chlorineNominal;
+    const targetPH = Math.max(5.5, Math.min(11.5, P.nominalPH + chlorineDeltaFromNominal * 0.24));
+    s.pH += (targetPH - s.pH) * Math.min(1, 0.15 * dt);
+
+    const isDryRunning =
+      (s.intakePumpSpeed > 25 && s.settlingTankLevel < 20) ||
+      (s.distributionPumpSpeed > 30 && s.settlingTankLevel < 15) ||
+      s.distributionPressure > 6.2;
+    if (isDryRunning) {
+      s.pumpStress = Math.min(100, s.pumpStress + 4.5 * dt);
+    } else {
+      s.pumpStress = Math.max(0, s.pumpStress - 1.2 * dt);
+    }
+
+    if (
+      s.chlorineConcentration >= P.sisChlorineTrip ||
+      s.distributionPressure >= P.sisPressureTrip
+    ) {
+      s.equipmentState = "TRIPPED";
+    } else if (s.pumpStress >= 55) {
+      s.equipmentState = "DEGRADED";
+    } else {
+      s.equipmentState = "NOMINAL";
+    }
 
     // ─── 8. pH (affected by chlorine dosing) ─────────────────
     // Chlorination slightly lowers pH

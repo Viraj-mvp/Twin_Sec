@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as readline from "readline";
 
 async function extract() {
-  const summaryTxt = fs.readFileSync("dataset/hai/hai-23.05/summary_label1.txt", "utf-8");
+  const summaryTxt = fs.readFileSync("dataset/water-plant/hai-23.05/summary_label1.txt", "utf-8");
   const regex =
     /\[\s*(\d+)\]\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s+(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})/g;
   let m;
@@ -18,7 +18,7 @@ async function extract() {
     attackWindows.push({ idx, start, end, padStart, padEnd });
   }
 
-  const labelTxt = fs.readFileSync("dataset/hai/hai-23.05/label-test1.csv", "utf-8");
+  const labelTxt = fs.readFileSync("dataset/water-plant/hai-23.05/label-test1.csv", "utf-8");
   const labelLines = labelTxt.split(/\r?\n/);
   const labels = new Map();
   for (let i = 1; i < labelLines.length; i++) {
@@ -30,7 +30,7 @@ async function extract() {
     }
   }
 
-  const dataFile = "dataset/hai/hai-23.05/hai-test1.csv";
+  const dataFile = "dataset/water-plant/hai-23.05/hai-test1.csv";
   const stream = fs.createReadStream(dataFile, { encoding: "utf-8" });
   const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 

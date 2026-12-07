@@ -10,25 +10,8 @@ import {
   createOpenRouterGateway,
   createGeminiGateway,
   createGroqGateway,
-} from "../ai-gateway.server";
-
-// AI calls have NO built-in timeout (Vercel AI SDK). Cap them so the
-// espionage page can never freeze on a slow/free-tier provider.
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`AI request timed out after ${ms}ms`)), ms);
-    promise.then(
-      (v) => {
-        clearTimeout(timer);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(timer);
-        reject(e);
-      },
-    );
-  });
-}
+  withTimeout,
+} from "../ai-providers.server";
 
 /**
  * Run a generateText call with a hard timeout. On ANY failure

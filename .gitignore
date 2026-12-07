@@ -70,11 +70,14 @@ dataset/*
 !dataset/mitre/ics-attack.json
 !dataset/otcad/
 !dataset/otcad/cyberattacks.json
-!dataset/hai/
-!dataset/hai/hai-23.05/
-!dataset/hai/hai-23.05/hai-test1.csv
-!dataset/hai/hai-23.05/label-test1.csv
-!dataset/hai/hai-23.05/summary_label1.txt
+!dataset/power-grid/
+!dataset/power-grid/tud-substation-benchmarks.json
+!dataset/power-grid/ricsel21-scada-benchmarks.json
+!dataset/water-plant/
+!dataset/water-plant/hai-23.05/
+!dataset/water-plant/hai-23.05/hai-test1.csv
+!dataset/water-plant/hai-23.05/label-test1.csv
+!dataset/water-plant/hai-23.05/summary_label1.txt
 
 # Test Coverage
 coverage/
